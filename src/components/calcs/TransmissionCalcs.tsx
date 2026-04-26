@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Eraser, Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CalcShell } from "@/components/CalcShell";
@@ -25,13 +25,31 @@ export function TransmissaoCalc({ onBack }: { onBack: () => void }) {
   const [coroa, setCoroa] = useState(motor ? String(motor.co) : "");
   const [pinhao, setPinhao] = useState(motor ? String(motor.pi) : "");
   const [fp, setFp] = useState(motor ? String(motor.fp) : "");
-  const [marcha, setMarcha] = useState("");
-  const [rm, setRm] = useState("");
-  const [rpm, setRpm] = useState("");
+  const firstGear = motor ? Object.keys(motor.cb)[0] : "";
+  const [marcha, setMarcha] = useState(firstGear);
+  const [rm, setRm] = useState(motor && firstGear ? String(motor.cb[firstGear]) : "");
+  const [rpm, setRpm] = useState(motor ? String(motor.rpc) : "");
   const [pneuKey, setPneuKey] = useState("");
   const [pneuMm, setPneuMm] = useState("");
   const [vel, setVel] = useState<number | null>(null);
   const [saveOpen, setSaveOpen] = useState(false);
+
+  // Sincroniza valores quando o usuário troca o modelo no seletor de Engine.
+  // Mantém o que o usuário já editou manualmente (não sobrescreve campos vazios propositalmente).
+  const lastModeloRef = useRef<string | null>(motor?.marca ? `${motor.marca}|${motor.cc}|${motor.co}|${motor.pi}` : null);
+  useEffect(() => {
+    if (!motor) return;
+    const sig = `${motor.marca}|${motor.cc}|${motor.co}|${motor.pi}|${motor.fp}|${motor.rpc}`;
+    if (lastModeloRef.current === sig) return;
+    lastModeloRef.current = sig;
+    setCoroa(String(motor.co));
+    setPinhao(String(motor.pi));
+    setFp(String(motor.fp));
+    const fg = Object.keys(motor.cb)[0];
+    setMarcha(fg);
+    setRm(String(motor.cb[fg]));
+    setRpm(String(motor.rpc));
+  }, [motor]);
 
   // cp tab
   const [cpC, setCpC] = useState("");
