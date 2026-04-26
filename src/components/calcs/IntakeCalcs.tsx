@@ -72,9 +72,9 @@ export function ValvulasCalc({ onBack }: { onBack: () => void }) {
   function calc() {
     const dv = num(d);
     if (!dv) return toast({ title: "⚠️ Preencha o diâmetro do cilindro", variant: "destructive" });
-    const v = valvulasIdeais(dv, perfil);
+    const v = valvulasIdeais(dv, perfil, motor?.v ?? 2);
     setR(v);
-    setLastResult({ tipo: "valvulas", dados: { cilindro: dv, perfil, adm: +v.adm.toFixed(1), esc: +v.esc.toFixed(1) } });
+    setLastResult({ tipo: "valvulas", dados: { cilindro: dv, perfil, valv: motor?.v ?? 2, adm: +v.adm.toFixed(1), esc: +v.esc.toFixed(1) } });
   }
   function clear() { setD(""); setR(null); setLastResult(null); }
 
@@ -101,7 +101,7 @@ export function ValvulasCalc({ onBack }: { onBack: () => void }) {
             { value: fmt(r.esc, 1), label: "Esc mm" },
             { value: d, label: "Cilindro mm" },
           ]}
-          diagnostico={`Admissão ~${r.adm.toFixed(1)}mm e escape ~${r.esc.toFixed(1)}mm. Use estes valores também na calculadora de Dutos.`}
+          diagnostico={`${motor?.v === 4 ? "Motor 4V — cada válvula" : "Motor 2V — válvula única"}: admissão ~${r.adm.toFixed(1)}mm, escape ~${r.esc.toFixed(1)}mm. Use também na calculadora de Dutos.`}
           onSave={() => setSaveOpen(true)}
         />
       )}
@@ -118,23 +118,25 @@ export function BicosCalc({ onBack }: { onBack: () => void }) {
   const [cv, setCv] = useState(motor ? String(motor.cv) : "");
   const [nBicos, setNBicos] = useState("1");
   const [duty, setDuty] = useState("85");
+  const [pressao, setPressao] = useState("3");
   const [r, setR] = useState<number | null>(null);
   const [saveOpen, setSaveOpen] = useState(false);
 
   function calc() {
-    const p = num(cv), n = num(nBicos) || 1, du = (num(duty) || 85) / 100;
+    const p = num(cv), n = num(nBicos) || 1, du = (num(duty) || 85) / 100, pr = num(pressao) || 3;
     if (!p) return toast({ title: "⚠️ Preencha a potência", variant: "destructive" });
-    const v = bicosVazaoCcMin(p, fuel, n, du);
+    const v = bicosVazaoCcMin(p, fuel, n, du, pr);
     setR(v);
-    setLastResult({ tipo: "bicos", dados: { cv: p, fuel, n, duty: +duty, vazao: +v.toFixed(1) } });
+    setLastResult({ tipo: "bicos", dados: { cv: p, fuel, n, duty: +duty, pressao: pr, vazao: +v.toFixed(1) } });
   }
-  function clear() { setCv(""); setNBicos("1"); setDuty("85"); setR(null); setLastResult(null); }
+  function clear() { setCv(""); setNBicos("1"); setDuty("85"); setPressao("3"); setR(null); setLastResult(null); }
 
   return (
     <CalcShell title="Bicos Injetores" subtitle="Vazão necessária por bico" onBack={onBack}>
       <NumberField label="Potência (CV)" value={cv} onChange={(e) => setCv(e.target.value)} prefill={motor ? `${motor.cv}cv` : undefined} placeholder="Ex: 25" hint="Use a potência alvo (não a original). Use a calculadora de Potência Estimada." />
       <NumberField label="Número de Bicos" value={nBicos} onChange={(e) => setNBicos(e.target.value)} placeholder="1" min={1} max={4} />
       <NumberField label="Duty Cycle Máximo (%)" value={duty} onChange={(e) => setDuty(e.target.value)} placeholder="85" min={50} max={95} hint="Tempo máximo de abertura do bico. 80–85% é seguro; acima de 90% sobreaquece." />
+      <NumberField label="Pressão da Linha (bar)" value={pressao} onChange={(e) => setPressao(e.target.value)} placeholder="3" min={2} max={6} hint="Pressão de combustível. PGM-FI Honda usa 3 bar; alguns kits racing usam 4 bar (eleva vazão ~15%)." />
       <div className="rounded-lg surface-2 px-3 py-2 mb-3.5 text-[11px] text-text-muted">
         Combustível selecionado: <strong className="text-primary">{FUEL[fuel].label}</strong> (BSFC {FUEL[fuel].bsfc} kg/kWh)
       </div>

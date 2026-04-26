@@ -6,6 +6,7 @@ import { ResultCard } from "@/components/ResultCard";
 import { useSetup } from "@/hooks/useSetup";
 import { useBanco } from "@/hooks/useBanco";
 import { cilindrada, taxaCompressao, vmp, relacaoRL, fmt, pctChange, clamp01 } from "@/lib/formulas";
+import { tcMaxima, FUEL } from "@/lib/data/honda";
 import { Eraser, Play } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { SaveDialog } from "@/components/SaveDialog";
@@ -100,20 +101,17 @@ export function TaxaCalc({ onBack }: { onBack: () => void }) {
 
   let tipText = "", alert: { tone: "warning" | "destructive"; text: string } | undefined;
   if (result) {
-    const max = modal === "rua" ? fuel : fuel; // só para uso
-    const lim = modal === "rua" ? fuel : fuel;
-    void max; void lim;
-    const limTC = (modal === "rua" ? 1 : 0) ? 0 : 0; void limTC;
     const t = result.tc;
-    const fuelTcMax = modal === "rua" ? motor?.tc ?? 0 : 0; void fuelTcMax;
-    // Diagnóstico simples
+    const arref = motor?.arref ?? "ar";
+    const limTC = tcMaxima(fuel, arref);
     if (t < 9) tipText = "Taxa baixa — motor seguro, perde performance. Adequada para gasolina comum.";
-    else if (t < 11) tipText = "Taxa moderada — bom equilíbrio entre performance e durabilidade na gasolina.";
-    else if (t < 13) tipText = "Taxa alta — exige Podium ou álcool. Ganha potência significativa.";
-    else tipText = "Taxa muito alta — apenas álcool/metanol. Risco de detonação com gasolina.";
-    // Alerta vs combustível
-    const limites: Record<string, number> = { gasolina: 11, podium: 13, alcool: 15, metanol: 17, nitrometano: 20 };
-    if (t > limites[fuel]) alert = { tone: "destructive", text: `Taxa ${t.toFixed(2)} excede o máximo seguro para ${fuel} (${limites[fuel]}). Risco de detonação.` };
+    else if (t < 11) tipText = "Taxa moderada — bom equilíbrio entre performance e durabilidade.";
+    else if (t < 13) tipText = "Taxa alta — exige Podium ou Etanol. Ganho real de potência.";
+    else tipText = "Taxa muito alta — apenas Etanol/Metanol. Risco de detonação.";
+    if (t > limTC) {
+      const arrefLabel = arref === "ar" ? "ar" : arref === "agua" ? "água" : "óleo";
+      alert = { tone: "destructive", text: `Taxa ${t.toFixed(2)} excede o máximo para ${FUEL[fuel].label} em motor a ${arrefLabel} (${limTC.toFixed(1)}:1). Risco de detonação.` };
+    }
   }
 
   return (
