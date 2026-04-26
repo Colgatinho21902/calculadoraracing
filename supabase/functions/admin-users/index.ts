@@ -24,7 +24,7 @@ function json(body: unknown, status = 200) {
 }
 
 async function logEvent(
-  admin: ReturnType<typeof createClient>,
+  admin: any,
   params: {
     user_id: string | null;
     username: string | null;
