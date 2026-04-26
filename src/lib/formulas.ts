@@ -75,13 +75,14 @@ export function valvulasIdeais(diaCilindroMm: number, perfil: "rua" | "comp" = "
 }
 
 // ────────── Bicos injetores ──────────
-// vazão_total (cc/min) = (CV × 0.7355 × BSFC × 1000 / dens) × 1000/60
-// vazão por bico = total / (n × duty)
-// pressão padrão 3 bar (assumida); fator de pressão opcional (4 bar ≈ ×1.155)
+// vazão_total (cc/min) = (CV × 0.7355 × BSFC / dens) × 1000/60 × 1000
+// vazão por bico = total / (n × duty) × √(3/pressão)
 export function bicosVazaoCcMin(potCv: number, fuel: FuelKey, nBicos = 1, duty = 0.85, pressaoBar = 3) {
   const f = FUEL[fuel];
+  // BSFC efetiva — motos pequenas modernas operam ~0.42 kg/kWh
+  const bsfcEf = f.bsfc * 0.85;
   const pwKw = potCv * 0.7355;
-  const kgh = pwKw * f.bsfc;
+  const kgh = pwKw * bsfcEf;
   const lh = kgh / f.densidade;
   const ccMinTotal = (lh * 1000) / 60;
   const fatorPressao = Math.sqrt(3 / Math.max(1, pressaoBar));
@@ -89,9 +90,8 @@ export function bicosVazaoCcMin(potCv: number, fuel: FuelKey, nBicos = 1, duty =
 }
 
 // ────────── Potência estimada (PMEF / BMEP) ──────────
-// CV = (BMEP_bar × cc × RPM) / (1200 × 0.7355) × (1/2 ciclo 4T)
-// Forma prática para 4T: CV = (BMEP × V_L × RPM) / 900   [BMEP em bar, V em litros]
-// BMEP é estimado por modalidade × EV × fator combustível × fator taxa
+// 4T: P (kW) = BMEP(bar) × V(L) × RPM / 1200  →  CV = kW / 0.7355
+// BMEP base ajustado para refletir motos brasileiras 1cil
 export function potenciaEstimadaCv(params: {
   cilindradaCc: number; rpm: number; modal: ModalKey; fuel: FuelKey; taxa: number;
   valv?: 2 | 4; arref?: Arref;
@@ -99,24 +99,24 @@ export function potenciaEstimadaCv(params: {
   const { cilindradaCc, rpm, modal, fuel, taxa, valv = 2, arref = "ar" } = params;
   const f = FUEL[fuel];
   const ev = evAjustada(modal, valv, arref);
-  // BMEP base por modalidade (bar) — referência mundo real motos pequenas
-  const bmepBase = modal === "rua" ? 9.5 : modal === "arrancada" ? 11.5 : 13.0;
-  // fator combustível (octanagem permite mais avanço/TC)
+  // BMEP base por modalidade (bar)
+  const bmepBase = modal === "rua" ? 11.5 : modal === "arrancada" ? 13.5 : 15.0;
   const fuelFactor = 1 + (f.oct - 87) * 0.0030;
-  // fator taxa: cada ponto acima de 9.5 ≈ +2.5%
   const taxaFactor = 1 + Math.max(0, taxa - 9.5) * 0.025;
   const bmep = bmepBase * ev * fuelFactor * taxaFactor;
   const litros = cilindradaCc / 1000;
-  // 4T: P (kW) = BMEP(bar) × V(L) × RPM / 1200  →  CV = kW / 0.7355
   const pwKw = (bmep * litros * rpm) / 1200;
   return pwKw / 0.7355;
 }
 
-// ────────── Escape — Blair (4T mono) ──────────
-// L (mm) = ((850 × ED) / RPM) − 75   onde ED = 180 + ângulo abertura escape (≈85° padrão → ED≈265)
-// Ø primário (mm) = √(cc / (RPM × 0.00353)) × 2.1   (fórmula Bell)
-export function escape(cilindradaCc: number, rpmPico: number, edDeg = 265) {
-  const lIdeal = ((850 * edDeg) / rpmPico) - 75;
+// ────────── Escape — 4T mono ──────────
+// L_primário (mm) = (V_som × ED) / (RPM × 12)   onde V_som ≈ 1700 fps gases quentes
+// Forma prática brasileira: L (mm) = (850 × 1000 × ED°) / (12 × RPM × 25.4) − offset
+// Usamos: L = (850 × ED) / RPM   com ED em graus de virabrequim (≈ 240-280)
+// Ø (Bell): Ø(mm) = √(cc / (RPM × 0.00353)) × 2.1
+export function escape(cilindradaCc: number, rpmPico: number, edDeg = 250) {
+  // Comprimento do primário (4T mono) — fórmula racing prática
+  const lIdeal = (850 * edDeg * 1000) / (rpmPico * 25.4 * 12);
   const dia = 2.1 * Math.sqrt(cilindradaCc / (rpmPico * 0.00353));
   return {
     diaMm: dia,
@@ -133,12 +133,16 @@ export function pesoPotencia(pesoKg: number, potCv: number) {
 }
 
 // ────────── COMANDO DE VÁLVULAS ──────────
-// LSA = (AOA + AFE + 360 - AOE - AFA) / 4    (graus de virabrequim)
-// Overlap = AOA + AFE                         (cruzamento)
+// Duração adm = AOA + 180 + AFA ; Duração esc = AOE + 180 + AFE
+// LSA (graus de cames) = ((Dur_adm + Dur_esc)/2 + AOE − AFA) / 2
+// Overlap = AOA + AFE
 export function comando(aoa: number, afa: number, aoe: number, afe: number) {
   const duracaoAdm = aoa + afa + 180;
   const duracaoEsc = aoe + afe + 180;
-  const lsa = (duracaoAdm + duracaoEsc) / 4 + (afa - aoe) / 2; // forma simplificada
+  // LSA correto: ângulo entre os centros dos lobos (em graus de cames)
+  const centroAdm = (duracaoAdm / 2) - aoa;        // pos do centro adm depois do PMS
+  const centroEsc = (duracaoEsc / 2) - afe;        // pos do centro esc antes do PMS
+  const lsa = (centroAdm + centroEsc) / 2;
   const overlap = aoa + afe;
   let perfil = "Original/Rua";
   if (overlap < 30) perfil = "Original/Econômico";
