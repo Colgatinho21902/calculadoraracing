@@ -116,7 +116,7 @@ export function potenciaEstimadaCv(params: {
 export function escape(cilindradaCc: number, rpmPico: number, edDeg = 250) {
   const lPolegadas = (850 * edDeg) / rpmPico;
   const lIdeal = lPolegadas * 25.4;
-  const dia = 2.1 * Math.sqrt(cilindradaCc / 25);
+  const dia = 2.1 * Math.sqrt(cilindradaCc);
   return {
     diaMm: dia,
     lIdealMm: lIdeal,
