@@ -73,7 +73,7 @@ export function Gauge({ pct, value, unit, color = "primary" }: Props) {
           fontFamily="JetBrains Mono, monospace"
           letterSpacing="2"
         >
-          {unit}
+          {unit.toUpperCase()}
         </text>
       </svg>
     </div>
