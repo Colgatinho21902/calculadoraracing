@@ -61,7 +61,7 @@ export function DutosCalc({ onBack }: { onBack: () => void }) {
 
 // ============ VÁLVULAS ============
 export function ValvulasCalc({ onBack }: { onBack: () => void }) {
-  const { motor } = useSetup();
+  const { motor, mode } = useSetup();
   const { setLastResult } = useBanco();
   const { toast } = useToast();
   const [d, setD] = useState(motor ? String(motor.d) : "");
@@ -81,13 +81,15 @@ export function ValvulasCalc({ onBack }: { onBack: () => void }) {
   return (
     <CalcShell title="Válvulas" subtitle="Diâmetro ideal admissão e escape" onBack={onBack}>
       <NumberField label="Diâmetro do Cilindro (mm)" value={d} onChange={(e) => setD(e.target.value)} prefill={motor ? `${motor.d}mm` : undefined} placeholder="Ex: 57.3" />
-      <div className="mb-3.5">
-        <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wide text-text-muted">Perfil de Uso</label>
-        <select value={perfil} onChange={(e) => setPerfil(e.target.value as "rua" | "comp")} className="w-full appearance-none rounded-lg border-[1.5px] border-border-strong surface-2 px-3 py-2.5 text-[14px] text-foreground focus:border-primary focus:outline-none">
-          <option value="rua">Rua / Carburador (0.50×)</option>
-          <option value="comp">Competição / Injeção (0.52×)</option>
-        </select>
-      </div>
+      {mode === "pro" && (
+        <div className="mb-3.5">
+          <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wide text-text-muted">Perfil de Uso</label>
+          <select value={perfil} onChange={(e) => setPerfil(e.target.value as "rua" | "comp")} className="w-full appearance-none rounded-lg border-[1.5px] border-border-strong surface-2 px-3 py-2.5 text-[14px] text-foreground focus:border-primary focus:outline-none">
+            <option value="rua">Rua / Carburador (0.50×)</option>
+            <option value="comp">Competição / Injeção (0.52×)</option>
+          </select>
+        </div>
+      )}
       <div className="flex flex-col gap-2">
         <Button onClick={calc}><Play className="size-4" /> Calcular Válvulas</Button>
         <Button onClick={clear} variant="secondary"><Eraser className="size-4" /> Limpar</Button>
@@ -134,9 +136,9 @@ export function BicosCalc({ onBack }: { onBack: () => void }) {
   return (
     <CalcShell title="Bicos Injetores" subtitle="Vazão necessária por bico" onBack={onBack}>
       <NumberField label="Potência (CV)" value={cv} onChange={(e) => setCv(e.target.value)} prefill={motor ? `${motor.cv}cv` : undefined} placeholder="Ex: 25" hint="Use a potência alvo (não a original). Use a calculadora de Potência Estimada." />
-      <NumberField label="Número de Bicos" value={nBicos} onChange={(e) => setNBicos(e.target.value)} placeholder="1" min={1} max={4} />
-      <NumberField label="Duty Cycle Máximo (%)" value={duty} onChange={(e) => setDuty(e.target.value)} placeholder="85" min={50} max={95} hint="Tempo máximo de abertura do bico. 80–85% é seguro; acima de 90% sobreaquece." />
-      <NumberField label="Pressão da Linha (bar)" value={pressao} onChange={(e) => setPressao(e.target.value)} placeholder="3" min={2} max={6} hint="Pressão de combustível. PGM-FI Honda usa 3 bar; alguns kits racing usam 4 bar (eleva vazão ~15%)." />
+      <NumberField advanced label="Número de Bicos" value={nBicos} onChange={(e) => setNBicos(e.target.value)} placeholder="1" min={1} max={4} />
+      <NumberField advanced label="Duty Cycle Máximo (%)" value={duty} onChange={(e) => setDuty(e.target.value)} placeholder="85" min={50} max={95} hint="Tempo máximo de abertura do bico. 80–85% é seguro; acima de 90% sobreaquece." />
+      <NumberField advanced label="Pressão da Linha (bar)" value={pressao} onChange={(e) => setPressao(e.target.value)} placeholder="3" min={2} max={6} hint="Pressão de combustível. PGM-FI Honda usa 3 bar; alguns kits racing usam 4 bar (eleva vazão ~15%)." />
       <div className="rounded-lg surface-2 px-3 py-2 mb-3.5 text-[11px] text-text-muted">
         Combustível selecionado: <strong className="text-primary">{FUEL[fuel].label}</strong> (BSFC {FUEL[fuel].bsfc} kg/kWh)
       </div>

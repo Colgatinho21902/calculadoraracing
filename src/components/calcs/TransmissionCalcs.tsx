@@ -210,7 +210,7 @@ function TTab({ active, onClick, children }: { active: boolean; onClick: () => v
 
 // ============ CARBURADOR / TBI ============
 export function CarburadorCalc({ onBack }: { onBack: () => void }) {
-  const { motor, modal } = useSetup();
+  const { motor, modal, mode } = useSetup();
   const { setLastResult } = useBanco();
   const { toast } = useToast();
   const [tipo, setTipo] = useState<"carburador" | "tbi">("carburador");
@@ -230,13 +230,15 @@ export function CarburadorCalc({ onBack }: { onBack: () => void }) {
 
   return (
     <CalcShell title={tipo === "carburador" ? "Carburador" : "TBI / Injeção"} subtitle="Diâmetro ideal do venturi" onBack={onBack}>
-      <div className="mb-3.5">
-        <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wide text-text-muted">Tipo de Sistema</label>
-        <select value={tipo} onChange={(e) => setTipo(e.target.value as "carburador" | "tbi")} className="w-full appearance-none rounded-lg border-[1.5px] border-border-strong surface-2 px-3 py-2.5 text-[14px] text-foreground focus:border-primary focus:outline-none">
-          <option value="carburador">Carburador</option>
-          <option value="tbi">TBI / Injeção</option>
-        </select>
-      </div>
+      {mode === "pro" && (
+        <div className="mb-3.5">
+          <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wide text-text-muted">Tipo de Sistema</label>
+          <select value={tipo} onChange={(e) => setTipo(e.target.value as "carburador" | "tbi")} className="w-full appearance-none rounded-lg border-[1.5px] border-border-strong surface-2 px-3 py-2.5 text-[14px] text-foreground focus:border-primary focus:outline-none">
+            <option value="carburador">Carburador</option>
+            <option value="tbi">TBI / Injeção</option>
+          </select>
+        </div>
+      )}
       <NumberField label="Cilindrada (cm³)" value={cc} onChange={(e) => setCc(e.target.value)} prefill={motor ? `${motor.cc}cc` : undefined} placeholder="Ex: 162.7" />
       <NumberField label="RPM de Pico" value={rpm} onChange={(e) => setRpm(e.target.value)} placeholder="Ex: 10000" min={3000} max={20000} hint="RPM onde o motor entrega potência máxima. Em preparações típicas: 8.000–13.000 RPM." />
       <div className="flex flex-col gap-2">

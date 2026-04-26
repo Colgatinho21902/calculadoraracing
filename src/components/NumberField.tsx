@@ -8,13 +8,16 @@ type Props = InputHTMLAttributes<HTMLInputElement> & {
   hint?: ReactNode;
   prefill?: string | number;
   error?: string;
+  /** Quando true, o campo só aparece no modo Pro. */
+  advanced?: boolean;
 };
 
 export const NumberField = forwardRef<HTMLInputElement, Props>(function NumberField(
-  { label, hint, prefill, error, className, ...rest },
+  { label, hint, prefill, error, className, advanced, ...rest },
   ref
 ) {
   const { mode } = useSetup();
+  if (advanced && mode === "iniciante") return null;
   return (
     <div className="mb-4">
       <label className="mb-2 flex items-center gap-1.5 px-1 text-[12px] font-semibold text-text-muted">

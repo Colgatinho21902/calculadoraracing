@@ -51,7 +51,7 @@ export function CilindradaCalc({ onBack }: { onBack: () => void }) {
     <CalcShell title="Cilindrada" subtitle="Volume total do motor" onBack={onBack}>
       <NumberField label="Diâmetro do Pistão (mm)" value={d} onChange={(e) => setD(e.target.value)} prefill={motor ? `${motor.d}mm` : undefined} placeholder={motor ? String(motor.d) : "Ex: 57.3"} hint="O diâmetro é a abertura do cilindro — como medir a boca do copo. O pistão precisa caber com folga mínima." />
       <NumberField label="Curso do Pistão (mm)" value={c} onChange={(e) => setC(e.target.value)} prefill={motor ? `${motor.c}mm` : undefined} placeholder={motor ? String(motor.c) : "Ex: 63.1"} hint="O curso é a distância que o pistão sobe e desce — como o braço de uma bomba d'água." />
-      <NumberField label="Número de Cilindros" value={n} onChange={(e) => setN(e.target.value)} min={1} max={2} placeholder="1" hint="Moto de 1 cilindro = 1. Esta calculadora é otimizada para motos monocilíndricas." />
+      <NumberField advanced label="Número de Cilindros" value={n} onChange={(e) => setN(e.target.value)} min={1} max={4} placeholder="1" hint="Moto de 1 cilindro = 1. Esta calculadora é otimizada para motos monocilíndricas." />
       <div className="flex flex-col gap-2">
         <Button onClick={calc} className="w-full"><Play className="size-4" /> Calcular</Button>
         <Button onClick={clear} variant="secondary" className="w-full"><Eraser className="size-4" /> Limpar</Button>

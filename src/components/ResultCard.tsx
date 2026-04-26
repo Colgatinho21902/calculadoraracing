@@ -4,6 +4,7 @@ import { Gauge } from "@/components/Gauge";
 import { Button } from "@/components/ui/button";
 import { useBanco } from "@/hooks/useBanco";
 import { useToast } from "@/hooks/use-toast";
+import { useSetup } from "@/hooks/useSetup";
 
 type GaugeColor = "primary" | "warning" | "destructive" | "info";
 
@@ -22,6 +23,10 @@ type Props = {
 export function ResultCard({ title, gauge, meta, diagnostico, alert, onSave, copyText }: Props) {
   const { lastResult } = useBanco();
   const { toast } = useToast();
+  const { mode } = useSetup();
+  // Modo Pro: resultado seco — sem diagnóstico didático e sem travas de segurança visuais.
+  const showDiagnostico = mode === "iniciante" && diagnostico;
+  const showAlert = mode === "iniciante" && alert;
 
   function handleCopy() {
     const text = copyText ?? buildCopyText(title, gauge, meta, diagnostico);
@@ -67,7 +72,7 @@ export function ResultCard({ title, gauge, meta, diagnostico, alert, onSave, cop
         </div>
       )}
 
-      {diagnostico && (
+      {showDiagnostico && (
         <div className="mt-4 rounded-2xl bg-primary/10 p-3.5">
           <div className="mb-1 text-[10px] font-bold uppercase tracking-wider text-primary">
             Diagnóstico
@@ -76,7 +81,7 @@ export function ResultCard({ title, gauge, meta, diagnostico, alert, onSave, cop
         </div>
       )}
 
-      {alert && (
+      {showAlert && (
         <div
           className={`mt-3 flex items-start gap-2 rounded-2xl p-3 text-xs ${
             alert.tone === "warning"
