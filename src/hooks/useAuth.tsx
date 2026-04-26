@@ -98,15 +98,29 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       await supabase.auth.signOut();
       return { error: "Conta expirada. Contate o administrador." };
     }
-    // Atualiza último acesso (silencioso)
+    // Atualiza último acesso (silencioso) e registra log
     await supabase
       .from("profiles")
       .update({ last_login_at: new Date().toISOString() })
       .eq("id", data.user.id);
+    await supabase.from("access_logs").insert({
+      user_id: data.user.id,
+      username: username.trim().toLowerCase(),
+      event: "login",
+      user_agent: typeof navigator !== "undefined" ? navigator.userAgent : null,
+    });
     return { error: null };
   };
 
   const signOut = async () => {
+    if (user) {
+      await supabase.from("access_logs").insert({
+        user_id: user.id,
+        username: profile?.username ?? null,
+        event: "logout",
+        user_agent: typeof navigator !== "undefined" ? navigator.userAgent : null,
+      });
+    }
     await supabase.auth.signOut();
   };
 
