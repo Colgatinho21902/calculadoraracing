@@ -1,10 +1,12 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { SetupProvider } from "@/hooks/useSetup";
 import { BancoProvider } from "@/hooks/useBanco";
+import { useFavorites } from "@/hooks/useFavorites";
+import { useShortcuts } from "@/hooks/useShortcuts";
 import { TopBar } from "@/components/TopBar";
 import { NavBar, type Tab } from "@/components/NavBar";
 import { Selector } from "@/components/Selector";
-import { CalcGrid, type CalcId } from "@/components/CalcGrid";
+import { CalcGrid, CalcSearchBar, type CalcId } from "@/components/CalcGrid";
 import { CilindradaCalc, TaxaCalc, VmpCalc, RlCalc } from "@/components/calcs/BasicCalcs";
 import { TransmissaoCalc, CarburadorCalc } from "@/components/calcs/TransmissionCalcs";
 import { DutosCalc, ValvulasCalc, BicosCalc } from "@/components/calcs/IntakeCalcs";
@@ -33,31 +35,89 @@ const CALC_MAP: Record<CalcId, React.ComponentType<{ onBack: () => void }>> = {
   avanco: AvancoCalc,
 };
 
-const Index = () => {
+function IndexInner() {
   const [tab, setTab] = useState<Tab>("calc");
   const [calc, setCalc] = useState<CalcId | null>(null);
+  const [search, setSearch] = useState("");
+  const [searchOpen, setSearchOpen] = useState(false);
+  const { pushRecent } = useFavorites();
+  const searchInputWrapRef = useRef<HTMLDivElement>(null);
 
   const ActiveCalc = calc ? CALC_MAP[calc] : null;
 
+  function openCalc(id: CalcId) {
+    pushRecent(id);
+    setCalc(id);
+    setSearch("");
+    setSearchOpen(false);
+  }
+
+  // Atalho global ⌘K — abre busca
+  useShortcuts({
+    enabled: tab === "calc" && !calc,
+    onSearch: () => {
+      setSearchOpen(true);
+      setTimeout(() => {
+        searchInputWrapRef.current?.querySelector("input")?.focus();
+      }, 50);
+    },
+  });
+
+  // Esc fecha busca
+  useEffect(() => {
+    if (!searchOpen) return;
+    function onKey(e: KeyboardEvent) {
+      if (e.key === "Escape") { setSearch(""); setSearchOpen(false); }
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [searchOpen]);
+
   return (
-    <SetupProvider>
-      <BancoProvider>
-        <div className="dark mx-auto flex h-dvh max-w-[var(--app-max-w)] flex-col overflow-hidden bg-background">
-          <TopBar />
-          {tab === "calc" && <Selector />}
-          <main className="flex-1 overflow-y-auto" style={{ paddingBottom: "calc(var(--navbar-h) + env(safe-area-inset-bottom, 0px))" }}>
-            {tab === "calc" && (
-              ActiveCalc ? <ActiveCalc onBack={() => setCalc(null)} /> : <CalcGrid active={calc} onOpen={setCalc} />
-            )}
-            {tab === "graficos" && <GraficosPage />}
-            {tab === "comparador" && <ComparadorPage />}
-            {tab === "banco" && <BancoPage />}
-          </main>
-          <NavBar tab={tab} onChange={(t) => { setTab(t); if (t !== "calc") setCalc(null); }} />
-        </div>
-      </BancoProvider>
-    </SetupProvider>
+    <div className="mx-auto flex h-dvh max-w-[var(--app-max-w)] flex-col overflow-hidden bg-background">
+      <TopBar />
+      {tab === "calc" && !calc && (
+        <>
+          {searchOpen ? (
+            <div ref={searchInputWrapRef}>
+              <CalcSearchBar value={search} onChange={setSearch} autoFocus />
+            </div>
+          ) : (
+            <Selector />
+          )}
+        </>
+      )}
+      <main
+        className="flex-1 overflow-y-auto"
+        style={{ paddingBottom: "calc(var(--navbar-h) + env(safe-area-inset-bottom, 0px))" }}
+      >
+        {tab === "calc" && (
+          ActiveCalc
+            ? <ActiveCalc onBack={() => setCalc(null)} />
+            : (
+              <CalcGrid
+                active={calc}
+                onOpen={openCalc}
+                searchQuery={searchOpen ? search : ""}
+                onClearSearch={() => { setSearch(""); setSearchOpen(false); }}
+              />
+            )
+        )}
+        {tab === "graficos" && <GraficosPage />}
+        {tab === "comparador" && <ComparadorPage />}
+        {tab === "banco" && <BancoPage />}
+      </main>
+      <NavBar tab={tab} onChange={(t) => { setTab(t); if (t !== "calc") setCalc(null); }} />
+    </div>
   );
-};
+}
+
+const Index = () => (
+  <SetupProvider>
+    <BancoProvider>
+      <IndexInner />
+    </BancoProvider>
+  </SetupProvider>
+);
 
 export default Index;
