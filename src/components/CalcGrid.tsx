@@ -7,24 +7,24 @@ export type CalcId =
   | "comando" | "squish" | "afr" | "avanco";
 
 export const CALCS: {
-  id: CalcId; name: string; subtitle: string; Icon: typeof Cog; isNew?: boolean;
+  id: CalcId; name: string; tag: string; Icon: typeof Cog; isNew?: boolean;
 }[] = [
-  { id: "cilindrada",  name: "Cilindrada",   subtitle: "Displacement",   Icon: Cog },
-  { id: "taxa",        name: "Taxa Comp.",   subtitle: "Compression",    Icon: Flame },
-  { id: "vmp",         name: "VMP",          subtitle: "Mean Pist. Spd", Icon: MoveVertical },
-  { id: "rl",          name: "R/L Biela",    subtitle: "Rod Ratio",      Icon: LinkIcon },
-  { id: "transmissao", name: "Transmissão",  subtitle: "Drivetrain",     Icon: Zap },
-  { id: "carburador",  name: "Carb / TBI",   subtitle: "Venturi Size",   Icon: Wind },
-  { id: "dutos",       name: "Dutos",        subtitle: "Flow Analysis",  Icon: Waves },
-  { id: "valvulas",    name: "Válvulas",     subtitle: "Valve Geometry", Icon: Wrench },
-  { id: "bicos",       name: "Bicos Inj.",   subtitle: "Fuel Injection", Icon: Syringe },
-  { id: "potencia",    name: "Potência",     subtitle: "Estimated Out.", Icon: TrendingUp },
-  { id: "escape",      name: "Escape",       subtitle: "Exhaust Calc",   Icon: GaugeIcon },
-  { id: "peso",        name: "Peso / Pot.",  subtitle: "Power / Weight", Icon: Scale },
-  { id: "comando",     name: "Comando",      subtitle: "Cam LSA/Overlap",Icon: Timer,     isNew: true },
-  { id: "squish",      name: "Squish",       subtitle: "Piston Clearance",Icon: Layers,   isNew: true },
-  { id: "afr",         name: "AFR Alvo",     subtitle: "Air/Fuel Ratio", Icon: Droplets,  isNew: true },
-  { id: "avanco",      name: "Avanço Ign.",  subtitle: "Spark Advance",  Icon: Sparkles,  isNew: true },
+  { id: "cilindrada",  name: "Cilindrada",   tag: "VOLUME",   Icon: Cog },
+  { id: "taxa",        name: "Taxa Comp.",   tag: "PRESS",    Icon: Flame },
+  { id: "vmp",         name: "VMP",          tag: "SPEED",    Icon: MoveVertical },
+  { id: "rl",          name: "R/L Biela",    tag: "RATIO",    Icon: LinkIcon },
+  { id: "transmissao", name: "Transmissão",  tag: "TRANSM",   Icon: Zap },
+  { id: "carburador",  name: "Carb / TBI",   tag: "MIXER",    Icon: Wind },
+  { id: "dutos",       name: "Dutos",        tag: "FLOW",     Icon: Waves },
+  { id: "valvulas",    name: "Válvulas",     tag: "VALVE",    Icon: Wrench },
+  { id: "bicos",       name: "Bicos Inj.",   tag: "INJECT",   Icon: Syringe },
+  { id: "potencia",    name: "Potência",     tag: "POWER",    Icon: TrendingUp },
+  { id: "escape",      name: "Escape",       tag: "EXHAUST",  Icon: GaugeIcon },
+  { id: "peso",        name: "Peso / Pot.",  tag: "P/W",      Icon: Scale },
+  { id: "comando",     name: "Comando",      tag: "CAM",      Icon: Timer,    isNew: true },
+  { id: "squish",      name: "Squish",       tag: "CLEAR",    Icon: Layers,   isNew: true },
+  { id: "afr",         name: "AFR Alvo",     tag: "λ TARGET", Icon: Droplets, isNew: true },
+  { id: "avanco",      name: "Avanço Ign.",  tag: "SPARK",    Icon: Sparkles, isNew: true },
 ];
 
 export function CalcGrid({
@@ -35,66 +35,77 @@ export function CalcGrid({
   onOpen: (id: CalcId) => void;
 }) {
   return (
-    <div className="relative">
-      {/* Grid técnico de fundo */}
-      <div className="pointer-events-none absolute inset-0 technical-grid opacity-30" />
+    <div className="px-4 py-5">
+      <div className="mb-3 flex items-end justify-between px-0.5">
+        <span className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-text-dim">
+          02 // Módulos de Cálculo
+        </span>
+        <span className="font-mono text-[10px] uppercase tracking-widest text-text-dim">
+          {CALCS.length} ATIVOS
+        </span>
+      </div>
 
-      <div className="relative grid grid-cols-2 gap-2.5 p-3">
-        {CALCS.map(({ id, name, subtitle, Icon, isNew }, i) => {
+      <div className="grid grid-cols-2 gap-3">
+        {CALCS.map(({ id, name, tag, Icon, isNew }) => {
           const isActive = active === id;
-          const num = String(i + 1).padStart(2, "0");
           return (
             <button
               key={id}
               type="button"
               onClick={() => onOpen(id)}
               className={cn(
-                "group relative flex flex-col items-start overflow-hidden border bg-bg-elev-1/50 p-3 text-left transition-all backdrop-blur-sm",
-                "active:scale-[0.98] hover:border-primary/40",
-                isActive ? "border-primary bg-primary/10" : "border-border"
+                "chamfer-card group relative flex flex-col p-4 text-left transition-all metallic-shine",
+                "active:scale-[0.98]",
+                isActive
+                  ? "border border-primary bg-primary/10 glow-green"
+                  : "border border-border-strong bg-bg-elev-1 hover:border-primary/50"
               )}
             >
-              {/* numeração no canto */}
-              <span className="corner-tag">{num}</span>
-
-              {/* badge NEW */}
-              {isNew && (
-                <span className="absolute left-2 top-2 rounded-sm bg-primary/15 px-1 py-px font-mono text-[8px] font-bold uppercase tracking-widest text-primary">
-                  NEW
+              {/* tag superior */}
+              <div className="mb-3 flex items-center justify-between">
+                <span
+                  className={cn(
+                    "font-mono text-[10px] font-bold tracking-widest transition-colors",
+                    isActive ? "text-primary" : "text-primary/70 group-hover:text-primary"
+                  )}
+                >
+                  [ {tag} ]
                 </span>
-              )}
+                <Icon
+                  className={cn(
+                    "size-3.5 transition-colors",
+                    isActive ? "text-primary" : "text-text-dim group-hover:text-primary"
+                  )}
+                />
+              </div>
 
-              {/* ícone */}
-              <Icon
-                className={cn(
-                  "mb-1.5 mt-3 size-4 transition-colors",
-                  isActive ? "text-primary" : "text-text-muted group-hover:text-primary"
-                )}
-              />
-
-              {/* subtítulo técnico */}
-              <p className="text-[9px] font-semibold uppercase tracking-widest text-text-dim">
-                {subtitle}
-              </p>
-
-              {/* nome principal */}
+              {/* nome do módulo */}
               <h3
                 className={cn(
-                  "font-display text-[15px] font-bold uppercase leading-tight tracking-tight",
-                  isActive ? "text-primary" : "text-foreground"
+                  "font-display text-[13px] font-bold uppercase leading-tight tracking-tight transition-colors",
+                  isActive ? "text-primary" : "text-foreground group-hover:text-primary"
                 )}
               >
                 {name}
               </h3>
 
-              {/* barra inferior decorativa */}
-              <div className="mt-2 h-px w-full bg-border">
-                <div
+              {/* rodapé com badge NEW ou linha decorativa */}
+              <div className="mt-4 flex items-end justify-between">
+                {isNew ? (
+                  <span className="chamfer-sm bg-primary/15 px-1.5 py-0.5 font-mono text-[8px] font-bold uppercase tracking-widest text-primary">
+                    NEW
+                  </span>
+                ) : (
+                  <span className="font-mono text-[9px] uppercase text-text-dim">ready</span>
+                )}
+                <span
                   className={cn(
-                    "h-full bg-primary/60 transition-all",
-                    isActive ? "w-full" : "w-1/4 group-hover:w-1/2"
+                    "font-mono text-xs transition-transform",
+                    isActive ? "text-primary translate-x-0.5" : "text-text-dim group-hover:text-primary group-hover:translate-x-0.5"
                   )}
-                />
+                >
+                  →
+                </span>
               </div>
             </button>
           );
