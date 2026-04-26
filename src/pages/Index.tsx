@@ -9,6 +9,7 @@ import { CilindradaCalc, TaxaCalc, VmpCalc, RlCalc } from "@/components/calcs/Ba
 import { TransmissaoCalc, CarburadorCalc } from "@/components/calcs/TransmissionCalcs";
 import { DutosCalc, ValvulasCalc, BicosCalc } from "@/components/calcs/IntakeCalcs";
 import { PotenciaCalc, EscapeCalc, PesoCalc } from "@/components/calcs/AdvancedCalcs";
+import { ComandoCalc, SquishCalc, AfrCalc, AvancoCalc } from "@/components/calcs/NewCalcs";
 import { BancoPage } from "@/components/BancoPage";
 import { GraficosPage } from "@/components/GraficosPage";
 import { ComparadorPage } from "@/components/ComparadorPage";
@@ -26,6 +27,10 @@ const CALC_MAP: Record<CalcId, React.ComponentType<{ onBack: () => void }>> = {
   potencia: PotenciaCalc,
   escape: EscapeCalc,
   peso: PesoCalc,
+  comando: ComandoCalc,
+  squish: SquishCalc,
+  afr: AfrCalc,
+  avanco: AvancoCalc,
 };
 
 const Index = () => {

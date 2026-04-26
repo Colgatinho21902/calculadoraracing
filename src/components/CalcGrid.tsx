@@ -1,9 +1,10 @@
-import { Cog, Flame, MoveVertical, Link as LinkIcon, Zap, Wind, Waves, Wrench, Syringe, TrendingUp, Gauge as GaugeIcon, Scale } from "lucide-react";
+import { Cog, Flame, MoveVertical, Link as LinkIcon, Zap, Wind, Waves, Wrench, Syringe, TrendingUp, Gauge as GaugeIcon, Scale, Timer, Layers, Droplets, Sparkles } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export type CalcId =
   | "cilindrada" | "taxa" | "vmp" | "rl" | "transmissao" | "carburador"
-  | "dutos" | "valvulas" | "bicos" | "potencia" | "escape" | "peso";
+  | "dutos" | "valvulas" | "bicos" | "potencia" | "escape" | "peso"
+  | "comando" | "squish" | "afr" | "avanco";
 
 export const CALCS: {
   id: CalcId; name: string; subtitle: string; Icon: typeof Cog; isNew?: boolean;
@@ -16,10 +17,14 @@ export const CALCS: {
   { id: "carburador",  name: "Carb / TBI",   subtitle: "Venturi Size",   Icon: Wind },
   { id: "dutos",       name: "Dutos",        subtitle: "Flow Analysis",  Icon: Waves },
   { id: "valvulas",    name: "Válvulas",     subtitle: "Valve Geometry", Icon: Wrench },
-  { id: "bicos",       name: "Bicos Inj.",   subtitle: "Fuel Injection", Icon: Syringe,    isNew: true },
-  { id: "potencia",    name: "Potência",     subtitle: "Estimated Out.", Icon: TrendingUp, isNew: true },
-  { id: "escape",      name: "Escape",       subtitle: "Exhaust Calc",   Icon: GaugeIcon,  isNew: true },
-  { id: "peso",        name: "Peso / Pot.",  subtitle: "Power / Weight", Icon: Scale,      isNew: true },
+  { id: "bicos",       name: "Bicos Inj.",   subtitle: "Fuel Injection", Icon: Syringe },
+  { id: "potencia",    name: "Potência",     subtitle: "Estimated Out.", Icon: TrendingUp },
+  { id: "escape",      name: "Escape",       subtitle: "Exhaust Calc",   Icon: GaugeIcon },
+  { id: "peso",        name: "Peso / Pot.",  subtitle: "Power / Weight", Icon: Scale },
+  { id: "comando",     name: "Comando",      subtitle: "Cam LSA/Overlap",Icon: Timer,     isNew: true },
+  { id: "squish",      name: "Squish",       subtitle: "Piston Clearance",Icon: Layers,   isNew: true },
+  { id: "afr",         name: "AFR Alvo",     subtitle: "Air/Fuel Ratio", Icon: Droplets,  isNew: true },
+  { id: "avanco",      name: "Avanço Ign.",  subtitle: "Spark Advance",  Icon: Sparkles,  isNew: true },
 ];
 
 export function CalcGrid({
