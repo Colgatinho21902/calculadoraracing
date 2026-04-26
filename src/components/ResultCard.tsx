@@ -32,51 +32,56 @@ export function ResultCard({ title, gauge, meta, diagnostico, alert, onSave, cop
   }
 
   return (
-    <div className="mt-4 animate-fade-up rounded-2xl border-2 border-primary bg-gradient-result p-5 shadow-card">
-      <div className="text-center font-display text-xs font-bold uppercase tracking-widest text-text-dim">
-        {title}
+    <div className="chamfer-card mt-5 animate-fade-up border border-primary/50 bg-bg-elev-1 p-5 metallic-shine glow-green">
+      <div className="flex items-center justify-between border-b border-border pb-3">
+        <span className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-primary">
+          [ RESULT ]
+        </span>
+        <span className="font-mono text-[10px] uppercase tracking-widest text-text-dim">
+          {title}
+        </span>
       </div>
 
       {gauge && (
-        <div className="mt-3">
+        <div className="mt-4">
           <Gauge {...gauge} />
         </div>
       )}
 
       {meta && meta.length > 0 && (
         <div
-          className="mt-3 grid gap-2"
+          className="mt-4 grid gap-2"
           style={{ gridTemplateColumns: `repeat(${meta.length}, 1fr)` }}
         >
           {meta.map((m, i) => (
-            <div key={i} className="rounded-lg surface-2 px-2 py-2 text-center">
+            <div key={i} className="chamfer-sm border border-border bg-bg-elev-2 px-2 py-2.5 text-center">
               <div
-                className="font-display text-base font-bold leading-tight"
+                className="font-display text-base font-bold leading-tight num-mono"
                 style={m.highlight ? { color: gaugeColorVar(m.highlight) } : undefined}
               >
                 {m.value}
               </div>
-              <div className="mt-0.5 text-[9px] uppercase tracking-wide text-text-dim">{m.label}</div>
+              <div className="mt-1 font-mono text-[9px] uppercase tracking-wider text-text-dim">{m.label}</div>
             </div>
           ))}
         </div>
       )}
 
       {diagnostico && (
-        <div className="mt-3 rounded-lg border border-primary/30 bg-primary/10 p-3">
-          <div className="mb-1 flex items-center gap-1 font-display text-[10px] font-bold uppercase tracking-widest text-primary">
+        <div className="chamfer-sm mt-4 border border-primary/30 bg-primary/5 p-3">
+          <div className="mb-1.5 flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-widest text-primary">
             ▲ Diagnóstico
           </div>
-          <div className="text-xs leading-relaxed text-foreground/85">{diagnostico}</div>
+          <div className="text-[12px] leading-relaxed text-foreground/85">{diagnostico}</div>
         </div>
       )}
 
       {alert && (
         <div
-          className={`mt-2 flex items-start gap-2 rounded-lg border p-2.5 text-xs ${
+          className={`chamfer-sm mt-3 flex items-start gap-2 border p-2.5 text-xs ${
             alert.tone === "warning"
-              ? "border-warning/30 bg-warning/10 text-warning"
-              : "border-destructive/30 bg-destructive/10 text-destructive"
+              ? "border-warning/40 bg-warning/10 text-warning"
+              : "border-destructive/40 bg-destructive/10 text-destructive"
           }`}
         >
           <span>⚠️</span>
@@ -84,7 +89,7 @@ export function ResultCard({ title, gauge, meta, diagnostico, alert, onSave, cop
         </div>
       )}
 
-      <div className="mt-3 flex gap-2">
+      <div className="mt-4 flex gap-2">
         <Button
           variant="secondary"
           size="sm"

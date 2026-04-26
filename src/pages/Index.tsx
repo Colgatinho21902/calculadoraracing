@@ -42,7 +42,7 @@ const Index = () => {
   return (
     <SetupProvider>
       <BancoProvider>
-        <div className="dark mx-auto flex h-dvh max-w-[var(--app-max-w)] flex-col overflow-hidden bg-background">
+        <div className="dark mx-auto flex h-dvh max-w-[var(--app-max-w)] flex-col overflow-hidden carbon-mesh">
           <TopBar />
           {tab === "calc" && <Selector />}
           <main className="flex-1 overflow-y-auto" style={{ paddingBottom: "calc(var(--navbar-h) + env(safe-area-inset-bottom, 0px))" }}>

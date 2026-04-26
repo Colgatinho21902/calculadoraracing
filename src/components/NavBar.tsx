@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 export type Tab = "calc" | "graficos" | "comparador" | "banco";
 
 const TABS: { id: Tab; label: string; Icon: typeof Database }[] = [
-  { id: "calc",       label: "Calcular",   Icon: LayoutGrid },
+  { id: "calc",       label: "Dashboard",  Icon: LayoutGrid },
   { id: "graficos",   label: "Gráficos",   Icon: LineChart },
   { id: "comparador", label: "Comparar",   Icon: GitCompareArrows },
   { id: "banco",      label: "Banco",      Icon: Database },
@@ -12,7 +12,7 @@ const TABS: { id: Tab; label: string; Icon: typeof Database }[] = [
 
 export function NavBar({ tab, onChange }: { tab: Tab; onChange: (t: Tab) => void }) {
   return (
-    <nav className="fixed bottom-0 left-1/2 z-50 flex h-[calc(var(--navbar-h)+env(safe-area-inset-bottom,0px))] w-full max-w-[var(--app-max-w)] -translate-x-1/2 border-t border-primary/30 bg-background/90 backdrop-blur-xl safe-bottom">
+    <nav className="fixed bottom-0 left-1/2 z-50 flex h-[calc(var(--navbar-h)+env(safe-area-inset-bottom,0px))] w-full max-w-[var(--app-max-w)] -translate-x-1/2 border-t border-border bg-bg-elev-1/95 backdrop-blur-xl safe-bottom">
       {TABS.map(({ id, label, Icon }) => {
         const active = tab === id;
         return (
@@ -20,16 +20,10 @@ export function NavBar({ tab, onChange }: { tab: Tab; onChange: (t: Tab) => void
             key={id}
             type="button"
             onClick={() => onChange(id)}
-            className="relative flex flex-1 flex-col items-center justify-center gap-1 py-2"
+            className="relative flex flex-1 flex-col items-center justify-center gap-1.5 py-2"
             aria-pressed={active}
             aria-label={label}
           >
-            <span
-              className={cn(
-                "mb-0.5 size-1.5 rounded-full transition-all",
-                active ? "bg-primary neon-dot" : "bg-transparent"
-              )}
-            />
             <Icon
               className={cn(
                 "size-[18px] transition-all",
@@ -38,12 +32,15 @@ export function NavBar({ tab, onChange }: { tab: Tab; onChange: (t: Tab) => void
             />
             <span
               className={cn(
-                "font-display text-[9px] font-bold uppercase tracking-widest transition-colors",
+                "font-mono text-[9px] font-bold uppercase tracking-[0.15em] transition-colors",
                 active ? "text-primary" : "text-text-dim"
               )}
             >
               {label}
             </span>
+            {active && (
+              <span className="absolute top-0 h-[2px] w-8 bg-primary glow-green" />
+            )}
           </button>
         );
       })}
