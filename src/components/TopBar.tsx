@@ -11,8 +11,8 @@ export function TopBar() {
   const navigate = useNavigate();
   return (
     <header className="sticky top-0 z-20 flex h-[var(--topbar-h)] flex-shrink-0 items-center justify-between bg-background/80 px-5 backdrop-blur-xl">
-      <div className="flex items-center gap-3">
-        <div className="flex size-10 items-center justify-center">
+      <div className="flex items-center gap-2.5">
+        <div className="flex size-7 items-center justify-center">
           <img
             src={logo}
             alt="Calculadora Racing"
@@ -20,10 +20,10 @@ export function TopBar() {
           />
         </div>
         <div>
-          <p className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-primary/70 leading-none">
-            Central de Performance
+          <p className="font-mono text-[8px] font-bold uppercase tracking-[0.2em] text-primary/70 leading-none">
+            Performance
           </p>
-          <h1 className="mt-1 text-[15px] font-bold leading-none tracking-tight text-foreground">
+          <h1 className="mt-0.5 text-[12px] font-bold leading-none tracking-tight text-foreground">
             Calculadora <span className="text-primary">Racing</span>
           </h1>
         </div>
