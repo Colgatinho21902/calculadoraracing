@@ -66,7 +66,7 @@ export function Selector() {
         </div>
 
         {motor && (
-          <div className="flex flex-wrap items-center gap-1.5 px-1">
+          <div className="flex flex-wrap items-center gap-2 px-1 pt-1">
             <SpecChip>{motor.cc}cc</SpecChip>
             <SpecChip>{motor.v}V</SpecChip>
             <SpecChip>Ø{motor.d}×{motor.c}mm</SpecChip>
