@@ -180,39 +180,71 @@
     animation: pop 0.32s cubic-bezier(0.34, 1.56, 0.64, 1) both;
   }
 
-  /* R&D Schematic — grid técnico de fundo */
+  /* Carbon mesh — pontos sutis no fundo */
+  .carbon-mesh {
+    background-color: hsl(var(--background));
+    background-image: radial-gradient(circle at 1px 1px, hsl(0 0% 10%) 1px, transparent 0);
+    background-size: 4px 4px;
+  }
+
+  /* Grid técnico — usado dentro de seções */
   .technical-grid {
     background-image:
-      linear-gradient(hsl(var(--primary) / 0.10) 1px, transparent 1px),
-      linear-gradient(90deg, hsl(var(--primary) / 0.10) 1px, transparent 1px);
+      linear-gradient(hsl(var(--primary) / 0.06) 1px, transparent 1px),
+      linear-gradient(90deg, hsl(var(--primary) / 0.06) 1px, transparent 1px);
     background-size: 32px 32px;
   }
 
-  /* canto chanfrado estilo schematic */
+  /* canto chanfrado dos dois lados (Tokyo) */
+  .chamfer-card {
+    clip-path: polygon(
+      0% 12px, 12px 0%,
+      100% 0%, 100% calc(100% - 12px),
+      calc(100% - 12px) 100%, 0% 100%
+    );
+  }
   .chamfer {
-    clip-path: polygon(0% 0%, calc(100% - 10px) 0%, 100% 10px, 100% 100%, 10px 100%, 0% calc(100% - 10px));
+    clip-path: polygon(
+      0% 8px, 8px 0%,
+      100% 0%, 100% calc(100% - 8px),
+      calc(100% - 8px) 100%, 0% 100%
+    );
   }
   .chamfer-sm {
-    clip-path: polygon(0% 0%, calc(100% - 6px) 0%, 100% 6px, 100% 100%, 6px 100%, 0% calc(100% - 6px));
+    clip-path: polygon(
+      0% 4px, 4px 0%,
+      100% 0%, 100% calc(100% - 4px),
+      calc(100% - 4px) 100%, 0% 100%
+    );
   }
 
-  /* numeração de canto dos cards */
+  /* brilho metálico sutil sobre cards */
+  .metallic-shine { background-image: var(--metallic-shine); }
+
+  /* halo neon */
+  .glow-green { box-shadow: var(--shadow-neon); }
+
+  /* numeração de canto */
   .corner-tag {
     position: absolute;
     top: 0;
     right: 0;
-    padding: 2px 5px;
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    padding: 2px 6px;
+    font-family: var(--font-mono);
     font-size: 8px;
     color: hsl(var(--text-dim));
-    border-bottom: 1px solid hsl(var(--border));
-    border-left: 1px solid hsl(var(--border));
+    letter-spacing: 0.1em;
   }
 
   .num-mono { font-variant-numeric: tabular-nums; }
+  .font-mono { font-family: var(--font-mono); }
 
   .neon-dot {
     box-shadow: 0 0 8px hsl(var(--primary)), 0 0 2px hsl(var(--primary));
+  }
+
+  .neon-text {
+    text-shadow: 0 0 12px hsl(var(--primary) / 0.6);
   }
 }
 
