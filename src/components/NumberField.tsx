@@ -17,10 +17,10 @@ export const NumberField = forwardRef<HTMLInputElement, Props>(function NumberFi
   const { mode } = useSetup();
   return (
     <div className="mb-4">
-      <label className="mb-2 flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-text-muted">
+      <label className="mb-2 flex items-center gap-1.5 px-1 text-[12px] font-semibold text-text-muted">
         <span>{label}</span>
         {prefill !== undefined && prefill !== "" && (
-          <span className="chamfer-sm inline-flex items-center gap-0.5 bg-primary/15 px-1.5 py-0.5 font-mono text-[9px] font-bold tracking-wider text-primary">
+          <span className="inline-flex items-center gap-0.5 rounded-full bg-primary/15 px-2 py-0.5 text-[10px] font-bold text-primary">
             <Sparkles className="size-2.5" /> {prefill}
           </span>
         )}
@@ -31,17 +31,17 @@ export const NumberField = forwardRef<HTMLInputElement, Props>(function NumberFi
         inputMode="decimal"
         autoComplete="off"
         className={cn(
-          "chamfer-sm w-full border border-border-strong bg-bg-elev-1 px-3.5 py-3 font-display text-[16px] text-foreground transition-colors placeholder:text-text-dim focus:border-primary focus:outline-none focus:bg-bg-elev-2",
-          error && "border-destructive bg-destructive/10",
+          "w-full rounded-2xl bg-bg-elev-1 px-4 py-3.5 text-[16px] font-semibold text-foreground shadow-soft outline-none ring-1 ring-transparent transition-all placeholder:text-text-dim focus:ring-primary",
+          error && "ring-destructive bg-destructive/10",
           className
         )}
         {...rest}
       />
       {error && (
-        <div className="mt-1.5 font-mono text-[10px] uppercase tracking-wider text-destructive">{error}</div>
+        <div className="mt-1.5 px-1 text-[11px] font-semibold text-destructive">{error}</div>
       )}
       {hint && mode === "iniciante" && (
-        <div className="mt-2 border-l-2 border-primary/40 bg-bg-elev-1 p-2.5 text-[11px] leading-relaxed text-text-muted">
+        <div className="mt-2 rounded-2xl bg-bg-elev-1 p-3 text-[12px] leading-relaxed text-text-muted">
           {hint}
         </div>
       )}
