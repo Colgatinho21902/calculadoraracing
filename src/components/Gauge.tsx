@@ -60,7 +60,7 @@ export function Gauge({ pct, value, unit, color = "primary" }: Props) {
           fill={c}
           fontSize="28"
           fontWeight="700"
-          fontFamily="Rajdhani, sans-serif"
+          fontFamily="Space Grotesk, sans-serif"
         >
           {value}
         </text>
@@ -69,8 +69,9 @@ export function Gauge({ pct, value, unit, color = "primary" }: Props) {
           y="98"
           textAnchor="middle"
           fill="hsl(var(--text-dim))"
-          fontSize="11"
-          fontFamily="Barlow, sans-serif"
+          fontSize="10"
+          fontFamily="JetBrains Mono, monospace"
+          letterSpacing="2"
         >
           {unit}
         </text>
