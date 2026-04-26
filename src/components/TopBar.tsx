@@ -1,17 +1,25 @@
 import { useSetup, type Mode } from "@/hooks/useSetup";
 import { cn } from "@/lib/utils";
+import logo from "@/assets/logo-calculadora-racing.png";
 
 export function TopBar() {
   const { mode, setMode } = useSetup();
   return (
     <header className="relative z-10 flex h-[var(--topbar-h)] flex-shrink-0 items-end justify-between border-b border-primary/20 bg-background px-5 pb-2 pt-3">
-      <div>
-        <p className="mb-0.5 text-[9px] font-semibold uppercase tracking-[0.22em] text-primary/60">
-          Engine R&amp;D System
-        </p>
-        <h1 className="font-display text-xl font-bold leading-none tracking-tight">
-          CALCULADORA <span className="text-primary">RACING</span>
-        </h1>
+      <div className="flex items-center gap-2.5">
+        <img
+          src={logo}
+          alt="Calculadora Racing — logo"
+          className="h-10 w-auto object-contain drop-shadow-[0_0_8px_hsl(var(--primary)/0.35)]"
+        />
+        <div>
+          <p className="mb-0.5 text-[9px] font-semibold uppercase tracking-[0.22em] text-primary/60">
+            Engine R&amp;D System
+          </p>
+          <h1 className="font-display text-base font-bold leading-none tracking-tight">
+            CALCULADORA <span className="text-primary">RACING</span>
+          </h1>
+        </div>
       </div>
 
       <div className="flex flex-col items-end gap-1">
