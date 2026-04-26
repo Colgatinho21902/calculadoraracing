@@ -5,13 +5,23 @@ import logo from "@/assets/logo-calculadora-racing.png";
 export function TopBar() {
   const { mode, setMode } = useSetup();
   return (
-    <header className="sticky top-0 z-20 flex h-[var(--topbar-h)] flex-shrink-0 items-center justify-between bg-background/80 px-4 backdrop-blur-xl">
-      <div className="flex items-center gap-2 min-w-0">
-        <img
-          src={logo}
-          alt="Calculadora Racing"
-          className="h-11 w-auto object-contain drop-shadow-[0_2px_8px_hsl(var(--primary)/0.35)]"
-        />
+    <header className="sticky top-0 z-20 flex h-[var(--topbar-h)] flex-shrink-0 items-center justify-between bg-background/80 px-5 backdrop-blur-xl">
+      <div className="flex items-center gap-3">
+        <div className="flex size-10 items-center justify-center rounded-2xl bg-primary p-2 shadow-soft">
+          <img
+            src={logo}
+            alt="Calculadora Racing"
+            className="h-full w-full object-contain"
+          />
+        </div>
+        <div>
+          <p className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-primary/70 leading-none">
+            Performance Hub
+          </p>
+          <h1 className="mt-1 text-[15px] font-bold leading-none tracking-tight text-foreground">
+            CALC <span className="text-primary">RACING</span>
+          </h1>
+        </div>
       </div>
 
       {/* Toggle iniciante / pro */}
