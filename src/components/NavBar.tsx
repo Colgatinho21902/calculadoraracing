@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 export type Tab = "calc" | "graficos" | "comparador" | "banco";
 
 const TABS: { id: Tab; label: string; Icon: typeof Database }[] = [
-  { id: "calc",       label: "Dashboard",  Icon: LayoutGrid },
+  { id: "calc",       label: "Cálculos",   Icon: LayoutGrid },
   { id: "graficos",   label: "Gráficos",   Icon: LineChart },
   { id: "comparador", label: "Comparar",   Icon: GitCompareArrows },
   { id: "banco",      label: "Banco",      Icon: Database },

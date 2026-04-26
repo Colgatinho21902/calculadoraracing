@@ -9,22 +9,22 @@ export type CalcId =
 export const CALCS: {
   id: CalcId; name: string; tag: string; Icon: typeof Cog; isNew?: boolean;
 }[] = [
-  { id: "cilindrada",  name: "Cilindrada",   tag: "VOLUME",   Icon: Cog },
-  { id: "taxa",        name: "Taxa Comp.",   tag: "PRESS",    Icon: Flame },
-  { id: "vmp",         name: "VMP",          tag: "SPEED",    Icon: MoveVertical },
-  { id: "rl",          name: "R/L Biela",    tag: "RATIO",    Icon: LinkIcon },
-  { id: "transmissao", name: "Transmissão",  tag: "TRANSM",   Icon: Zap },
-  { id: "carburador",  name: "Carb / TBI",   tag: "MIXER",    Icon: Wind },
-  { id: "dutos",       name: "Dutos",        tag: "FLOW",     Icon: Waves },
-  { id: "valvulas",    name: "Válvulas",     tag: "VALVE",    Icon: Wrench },
-  { id: "bicos",       name: "Bicos Inj.",   tag: "INJECT",   Icon: Syringe },
-  { id: "potencia",    name: "Potência",     tag: "POWER",    Icon: TrendingUp },
-  { id: "escape",      name: "Escape",       tag: "EXHAUST",  Icon: GaugeIcon },
-  { id: "peso",        name: "Peso / Pot.",  tag: "P/W",      Icon: Scale },
-  { id: "comando",     name: "Comando",      tag: "CAM",      Icon: Timer,    isNew: true },
-  { id: "squish",      name: "Squish",       tag: "CLEAR",    Icon: Layers,   isNew: true },
-  { id: "afr",         name: "AFR Alvo",     tag: "λ TARGET", Icon: Droplets, isNew: true },
-  { id: "avanco",      name: "Avanço Ign.",  tag: "SPARK",    Icon: Sparkles, isNew: true },
+  { id: "cilindrada",  name: "Cilindrada",   tag: "VOLUME",     Icon: Cog },
+  { id: "taxa",        name: "Taxa Comp.",   tag: "PRESSÃO",    Icon: Flame },
+  { id: "vmp",         name: "VMP",          tag: "VELOCIDADE", Icon: MoveVertical },
+  { id: "rl",          name: "R/L Biela",    tag: "RAZÃO",      Icon: LinkIcon },
+  { id: "transmissao", name: "Transmissão",  tag: "RELAÇÃO",    Icon: Zap },
+  { id: "carburador",  name: "Carb / TBI",   tag: "MISTURA",    Icon: Wind },
+  { id: "dutos",       name: "Dutos",        tag: "FLUXO",      Icon: Waves },
+  { id: "valvulas",    name: "Válvulas",     tag: "VÁLVULA",    Icon: Wrench },
+  { id: "bicos",       name: "Bicos Inj.",   tag: "INJEÇÃO",    Icon: Syringe },
+  { id: "potencia",    name: "Potência",     tag: "POTÊNCIA",   Icon: TrendingUp },
+  { id: "escape",      name: "Escape",       tag: "ESCAPE",     Icon: GaugeIcon },
+  { id: "peso",        name: "Peso / Pot.",  tag: "P/PESO",     Icon: Scale },
+  { id: "comando",     name: "Comando",      tag: "CAME",       Icon: Timer,    isNew: true },
+  { id: "squish",      name: "Squish",       tag: "FOLGA",      Icon: Layers,   isNew: true },
+  { id: "afr",         name: "AFR Alvo",     tag: "MISTURA λ",  Icon: Droplets, isNew: true },
+  { id: "avanco",      name: "Avanço Ign.",  tag: "IGNIÇÃO",    Icon: Sparkles, isNew: true },
 ];
 
 export function CalcGrid({
@@ -38,10 +38,10 @@ export function CalcGrid({
     <div className="px-4 py-5">
       <div className="mb-3 flex items-end justify-between px-0.5">
         <span className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-text-dim">
-          02 // Módulos de Cálculo
+          02 // Calculadoras
         </span>
         <span className="font-mono text-[10px] uppercase tracking-widest text-text-dim">
-          {CALCS.length} ATIVOS
+          {CALCS.length} disponíveis
         </span>
       </div>
 
@@ -93,10 +93,10 @@ export function CalcGrid({
               <div className="mt-4 flex items-end justify-between">
                 {isNew ? (
                   <span className="chamfer-sm bg-primary/15 px-1.5 py-0.5 font-mono text-[8px] font-bold uppercase tracking-widest text-primary">
-                    NEW
+                    NOVO
                   </span>
                 ) : (
-                  <span className="font-mono text-[9px] uppercase text-text-dim">ready</span>
+                  <span className="font-mono text-[9px] uppercase text-text-dim">abrir</span>
                 )}
                 <span
                   className={cn(
