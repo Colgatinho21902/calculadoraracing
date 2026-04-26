@@ -147,4 +147,29 @@ function SpecChip({ children }: { children: React.ReactNode }) {
   );
 }
 
+function ModelItem({ k }: { k: string }) {
+  const m = HONDA[k];
+  const arrefLabel = m.arref === "ar" ? "Ar" : m.arref === "agua" ? "Água" : "Óleo";
+  return (
+    <SelectItem
+      value={k}
+      className="rounded-xl px-3 py-2.5 text-xs focus:bg-bg-elev-2 data-[state=checked]:bg-primary/10"
+    >
+      <div className="flex w-full items-center justify-between gap-3">
+        <div className="flex min-w-0 flex-col">
+          <span className="truncate text-[13px] font-bold tracking-tight text-foreground">
+            {k}
+          </span>
+          <span className="num-mono mt-0.5 text-[10px] font-semibold uppercase tracking-wider text-text-dim">
+            {m.cc}cc · {m.cv}cv · arref. {arrefLabel}
+          </span>
+        </div>
+        <span className="num-mono shrink-0 rounded-full bg-primary/15 px-2 py-0.5 text-[10px] font-bold text-primary">
+          {m.v}V
+        </span>
+      </div>
+    </SelectItem>
+  );
+}
+
 export { HONDA };
