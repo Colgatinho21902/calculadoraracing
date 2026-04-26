@@ -23,23 +23,23 @@ export function Selector() {
         </div>
 
         <div className={cn(
-          "flex items-center gap-3 rounded-3xl bg-bg-elev-1 p-3 shadow-soft transition-all",
-          motor ? "ring-1 ring-primary/30" : ""
+          "flex items-center gap-3 rounded-3xl bg-bg-elev-1 p-3 pr-4 shadow-soft transition-all",
+          motor ? "ring-1 ring-primary/40" : ""
         )}>
           <div className={cn(
-            "flex size-12 shrink-0 items-center justify-center rounded-2xl text-base font-bold",
-            motor ? "bg-primary text-primary-foreground" : "bg-bg-elev-2 text-text-dim"
+            "flex size-14 shrink-0 items-center justify-center rounded-2xl text-base font-extrabold tracking-tight",
+            motor ? "bg-primary text-primary-foreground shadow-[0_4px_16px_hsl(var(--primary)/0.35)]" : "bg-bg-elev-2 text-text-dim"
           )}>
             {motor ? motor.marca.slice(0, 2).toUpperCase() : "—"}
           </div>
 
           <div className="min-w-0 flex-1">
-            <div className="text-[10px] font-bold uppercase tracking-wider text-text-dim">
+            <div className="text-[10px] font-bold uppercase tracking-[0.18em] text-text-dim">
               {motor ? motor.marca : "Selecione um modelo"}
             </div>
             <Select value={modelo || "__none__"} onValueChange={(v) => setModelo(v === "__none__" ? "" : v)}>
               <SelectTrigger
-                className="mt-0.5 h-7 w-full truncate border-0 bg-transparent p-0 text-[15px] font-bold tracking-tight text-foreground focus:ring-0 focus:ring-offset-0"
+                className="mt-1 h-8 w-full truncate border-0 bg-transparent p-0 text-[16px] font-extrabold tracking-tight text-foreground focus:ring-0 focus:ring-offset-0 [&>svg]:text-primary [&>svg]:opacity-100 [&>svg]:size-5"
                 aria-label="Selecionar modelo"
               >
                 <SelectValue placeholder="Toque para escolher" />
