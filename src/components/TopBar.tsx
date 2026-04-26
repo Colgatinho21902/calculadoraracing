@@ -1,13 +1,15 @@
 import { useNavigate } from "react-router-dom";
-import { LogOut, Shield } from "lucide-react";
+import { LogOut, Shield, Sun, Moon } from "lucide-react";
 import { useSetup, type Mode } from "@/hooks/useSetup";
 import { useAuth } from "@/hooks/useAuth";
+import { useTheme } from "@/hooks/useTheme";
 import { cn } from "@/lib/utils";
 import logo from "@/assets/logo-calculadora-racing.png";
 
 export function TopBar() {
   const { mode, setMode } = useSetup();
   const { isAdmin, signOut } = useAuth();
+  const { theme, toggle } = useTheme();
   const navigate = useNavigate();
   return (
     <header className="sticky top-0 z-20 flex h-[var(--topbar-h)] flex-shrink-0 items-center justify-between bg-background/80 px-5 backdrop-blur-xl">
@@ -41,6 +43,15 @@ export function TopBar() {
           <ModeBtn current={mode} value="iniciante" onSelect={setMode}>Fácil</ModeBtn>
           <ModeBtn current={mode} value="pro" onSelect={setMode}>Pro</ModeBtn>
         </div>
+
+        <button
+          type="button"
+          onClick={toggle}
+          aria-label={theme === "dark" ? "Ativar tema claro" : "Ativar tema escuro"}
+          className="size-10 grid place-items-center rounded-full bg-bg-elev-2 text-text-muted hover:text-primary active:scale-95 transition"
+        >
+          {theme === "dark" ? <Sun className="size-[18px]" /> : <Moon className="size-[18px]" />}
+        </button>
 
         {isAdmin && (
           <button

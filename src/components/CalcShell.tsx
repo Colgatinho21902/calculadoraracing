@@ -1,5 +1,5 @@
 import { ChevronLeft } from "lucide-react";
-import { type ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 
 type Props = {
   title: string;
@@ -9,13 +9,32 @@ type Props = {
 };
 
 export function CalcShell({ title, subtitle, onBack, children }: Props) {
+  // Esc volta — atalho de teclado dentro de qualquer calculadora.
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) {
+      if (e.key === "Escape") {
+        const tag = (e.target as HTMLElement)?.tagName;
+        // Não interfere com modais nativos (selects abertos, etc).
+        if (tag === "INPUT" || tag === "TEXTAREA") {
+          (e.target as HTMLElement).blur();
+          return;
+        }
+        e.preventDefault();
+        onBack();
+      }
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onBack]);
+
   return (
     <div className="px-5 py-4 animate-fade-up">
       <div className="mb-5 flex items-center gap-3">
         <button
           type="button"
           onClick={onBack}
-          aria-label="Voltar"
+          aria-label="Voltar (Esc)"
+          title="Voltar (Esc)"
           className="flex size-10 items-center justify-center rounded-2xl bg-bg-elev-1 text-text-muted shadow-soft transition-all active:scale-95 hover:text-primary"
         >
           <ChevronLeft className="size-5" />
