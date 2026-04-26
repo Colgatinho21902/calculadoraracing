@@ -1,4 +1,4 @@
-import { FUEL, HONDA, MODAL, MODELOS_2V, MODELOS_4V, type FuelKey, type ModalKey } from "@/lib/data/honda";
+import { FUEL, HONDA, MODAL, MODELOS_HONDA, MODELOS_YAMAHA, type FuelKey, type ModalKey } from "@/lib/data/honda";
 import { useSetup } from "@/hooks/useSetup";
 import { cn } from "@/lib/utils";
 
@@ -33,11 +33,11 @@ export function Selector() {
               aria-label="Selecionar modelo"
             >
               <option value="">Manual / Selecione</option>
-              <optgroup label="── 2 Válvulas ──">
-                {MODELOS_2V.map((k) => <option key={k} value={k}>Honda {k}</option>)}
+              <optgroup label="── HONDA ──">
+                {MODELOS_HONDA.map((k) => <option key={k} value={k}>{k} · {HONDA[k].v}V</option>)}
               </optgroup>
-              <optgroup label="── 4 Válvulas ──">
-                {MODELOS_4V.map((k) => <option key={k} value={k}>Honda {k}</option>)}
+              <optgroup label="── YAMAHA ──">
+                {MODELOS_YAMAHA.map((k) => <option key={k} value={k}>{k} · {HONDA[k].v}V</option>)}
               </optgroup>
             </select>
           </div>
@@ -96,13 +96,17 @@ export function Selector() {
 
       {/* Spec line do motor selecionado */}
       {motor && (
-        <div className="mt-2 flex items-center gap-2 font-mono text-[10px] uppercase tracking-wider text-text-muted">
+        <div className="mt-2 flex flex-wrap items-center gap-2 font-mono text-[10px] uppercase tracking-wider text-text-muted">
           <span className="size-1 rounded-full bg-primary neon-dot" />
           <span>{motor.cc}cc</span>
           <span className="text-text-dim">·</span>
           <span>{motor.v}V</span>
           <span className="text-text-dim">·</span>
-          <span>{motor.al} alesagem</span>
+          <span>Ø{motor.d}mm × {motor.c}mm</span>
+          <span className="text-text-dim">·</span>
+          <span>{motor.cv}cv@{motor.rpc}</span>
+          <span className="text-text-dim">·</span>
+          <span>arref. {motor.arref}</span>
         </div>
       )}
     </div>

@@ -27,7 +27,7 @@ export function PotenciaCalc({ onBack }: { onBack: () => void }) {
   function calc() {
     const c = num(cc), rp = num(rpm), t = num(taxa);
     if (!c || !rp || !t) return toast({ title: "⚠️ Preencha todos os campos", variant: "destructive" });
-    const cv = potenciaEstimadaCv({ cilindradaCc: c, rpm: rp, modal, fuel, taxa: t });
+    const cv = potenciaEstimadaCv({ cilindradaCc: c, rpm: rp, modal, fuel, taxa: t, valv: motor?.v, arref: motor?.arref });
     setR(cv);
     setLastResult({ tipo: "potencia", dados: { cc: c, rpm: rp, taxa: t, modal, fuel, cv: +cv.toFixed(1) } });
   }
