@@ -23,11 +23,15 @@ export function GraficosPage() {
     const dPneu = PNEUS["90/90-18"].mm;
     const out = [];
     for (let rpm = 2000; rpm <= 12000; rpm += 500) {
+      const cv = +potenciaEstimadaCv({ cilindradaCc: motor.cc, rpm, modal, fuel, taxa: motor.tc }).toFixed(2);
+      // Torque (kgf·m) = CV × 716.2 / RPM  →  N·m ≈ ×9.8067, mas usamos kgf·m que é o padrão Brasil
+      const torque = rpm > 0 ? +(cv * 716.2 / rpm).toFixed(2) : 0;
       out.push({
         rpm,
         vel: +velocidadeKmh({ rpm, diaPneuMm: dPneu, fp: motor.fp, rm, coroa: motor.co, pinhao: motor.pi }).toFixed(1),
         vmp: +vmp(motor.c, rpm).toFixed(2),
-        cv: +potenciaEstimadaCv({ cilindradaCc: motor.cc, rpm, modal, fuel, taxa: motor.tc }).toFixed(2),
+        cv,
+        torque,
       });
     }
     return out;
@@ -62,6 +66,7 @@ export function GraficosPage() {
       <ChartCard title="Velocidade × RPM" unit="km/h" dataKey="vel" data={data} color="hsl(var(--primary))" />
       <ChartCard title="VMP × RPM" unit="m/s" dataKey="vmp" data={data} color="hsl(var(--warning))" />
       <ChartCard title="Potência Estimada × RPM" unit="CV" dataKey="cv" data={data} color="hsl(var(--info))" />
+      <ChartCard title="Torque Estimado × RPM" unit="kgf·m" dataKey="torque" data={data} color="hsl(var(--primary-glow))" />
     </div>
   );
 }
