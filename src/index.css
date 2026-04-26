@@ -228,6 +228,9 @@
   .animate-pop {
     animation: pop 0.32s cubic-bezier(0.34, 1.56, 0.64, 1) both;
   }
+  .animate-result {
+    animation: result-blip 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  }
 
   /* compat: aliases que mantêm componentes legados sem efeitos futuristas */
   .chamfer-card { border-radius: 1.25rem; }
