@@ -1,7 +1,19 @@
 // Persistência tipada do banco de motores salvos
 import { z } from "zod";
 
-export const SetupSchema = z.object({
+export type Setup = {
+  id: string;
+  nome: string;
+  tipo: string;
+  dados: Record<string, string | number>;
+  modelo?: string;
+  modal?: string;
+  fuel?: string;
+  data: string;
+  fav: boolean;
+};
+
+export const SetupSchema: z.ZodType<Setup> = z.object({
   id: z.string(),
   nome: z.string().min(1).max(60),
   tipo: z.string(),
@@ -10,7 +22,7 @@ export const SetupSchema = z.object({
   modal: z.string().optional(),
   fuel: z.string().optional(),
   data: z.string(),
-  fav: z.boolean().default(false),
+  fav: z.boolean(),
 });
 
 export type Setup = z.infer<typeof SetupSchema>;
