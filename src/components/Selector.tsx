@@ -16,10 +16,10 @@ export function Selector() {
       <section className="space-y-2.5">
         <div className="flex items-end justify-between px-0.5">
           <span className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-text-dim">
-            01 // Seletor de Motor
+            01 // Selecionar Moto
           </span>
           <span className="font-mono text-[10px] uppercase tracking-wider text-primary">
-            ID: {modeloId}
+            COD: {modeloId}
           </span>
         </div>
 

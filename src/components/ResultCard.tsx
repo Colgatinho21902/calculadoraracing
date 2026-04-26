@@ -35,7 +35,7 @@ export function ResultCard({ title, gauge, meta, diagnostico, alert, onSave, cop
     <div className="chamfer-card mt-5 animate-fade-up border border-primary/50 bg-bg-elev-1 p-5 metallic-shine glow-green">
       <div className="flex items-center justify-between border-b border-border pb-3">
         <span className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-primary">
-          [ RESULT ]
+          [ RESULTADO ]
         </span>
         <span className="font-mono text-[10px] uppercase tracking-widest text-text-dim">
           {title}

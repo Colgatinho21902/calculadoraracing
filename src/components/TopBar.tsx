@@ -16,9 +16,9 @@ export function TopBar() {
         </div>
         <div>
           <p className="text-[9px] font-bold uppercase tracking-[0.3em] text-text-dim leading-none">
-            Engine Logic
+            Preparação de Motor
           </p>
-          <h1 className="mt-1 font-display text-[15px] font-bold leading-none tracking-tight text-foreground">
+          <h1 className="mt-1 font-display text-[16px] font-bold leading-none tracking-tight text-foreground">
             CALCULADORA <span className="text-primary">RACING</span>
           </h1>
         </div>
@@ -28,11 +28,11 @@ export function TopBar() {
         <div className="flex items-center gap-1.5">
           <span className="size-1.5 rounded-full bg-primary neon-dot animate-pulse" />
           <span className="font-mono text-[9px] uppercase tracking-widest text-primary">
-            READY
+            ATIVO
           </span>
         </div>
         <div className="chamfer-sm flex overflow-hidden border border-border-strong">
-          <ModeBtn current={mode} value="iniciante" onSelect={setMode}>Init</ModeBtn>
+          <ModeBtn current={mode} value="iniciante" onSelect={setMode}>Iniciante</ModeBtn>
           <ModeBtn current={mode} value="pro" onSelect={setMode}>Pro</ModeBtn>
         </div>
       </div>

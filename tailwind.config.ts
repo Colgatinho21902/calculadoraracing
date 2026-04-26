@@ -17,10 +17,10 @@ export default {
     },
     extend: {
       fontFamily: {
-        display: ["Space Grotesk", "sans-serif"],
-        body: ["Space Grotesk", "sans-serif"],
+        display: ["Rajdhani", "sans-serif"],
+        body: ["Barlow", "sans-serif"],
         mono: ["JetBrains Mono", "ui-monospace", "monospace"],
-        sans: ["Space Grotesk", "sans-serif"],
+        sans: ["Barlow", "sans-serif"],
       },
       colors: {
         border: "hsl(var(--border))",

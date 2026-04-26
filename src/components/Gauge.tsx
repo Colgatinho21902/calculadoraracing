@@ -60,7 +60,7 @@ export function Gauge({ pct, value, unit, color = "primary" }: Props) {
           fill={c}
           fontSize="28"
           fontWeight="700"
-          fontFamily="Space Grotesk, sans-serif"
+          fontFamily="Rajdhani, sans-serif"
         >
           {value}
         </text>
