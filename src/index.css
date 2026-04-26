@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Barlow:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -6,59 +6,61 @@
 
 /* =========================================================
    CALCULADORA RACING — DESIGN SYSTEM
-   Paleta racing: verde-lima sobre verde-escuro profundo.
+   App mecânico moderno: superfícies suaves, cantos
+   arredondados, paleta verde racing sobre verde-escuro.
    Todas as cores em HSL. Use tokens semânticos sempre.
    ========================================================= */
 
 @layer base {
   :root {
     /* superfícies */
-    --background: 140 25% 6%;
-    --bg-elev-1:  138 22% 9%;
-    --bg-elev-2:  135 18% 12%;
-    --bg-elev-3:  132 16% 16%;
+    --background: 138 22% 5%;
+    --bg-elev-1:  136 18% 9%;
+    --bg-elev-2:  134 14% 13%;
+    --bg-elev-3:  132 12% 17%;
 
-    /* bordas */
-    --border:     135 20% 15%;
-    --border-strong: 135 18% 20%;
-    --input:      135 18% 20%;
-    --ring:       75 70% 52%;
+    /* bordas (suaves) */
+    --border:        135 14% 16%;
+    --border-strong: 135 12% 22%;
+    --input:         135 12% 22%;
+    --ring:          75 90% 50%;
 
     /* texto */
-    --foreground: 100 15% 90%;
-    --text-muted: 110 15% 60%;
-    --text-dim:   125 17% 37%;
+    --foreground: 100 12% 92%;
+    --text-muted: 110 10% 65%;
+    --text-dim:   125 12% 45%;
 
-    /* primária (verde racing) */
-    --primary:           75 70% 52%;
-    --primary-foreground: 100 90% 5%;
-    --primary-glow:      80 75% 60%;
-    --primary-dim:       75 70% 52%;
+    /* primária (verde-lima racing) */
+    --primary:           75 100% 50%;
+    --primary-foreground: 138 30% 8%;
+    --primary-glow:      80 100% 60%;
+    --primary-dim:       75 70% 40%;
 
     /* aliases shadcn */
-    --card:              138 22% 9%;
-    --card-foreground:   100 15% 90%;
-    --popover:           135 18% 12%;
-    --popover-foreground: 100 15% 90%;
-    --secondary:         135 18% 16%;
-    --secondary-foreground: 100 15% 90%;
-    --muted:             135 18% 14%;
-    --muted-foreground:  110 15% 60%;
-    --accent:            75 70% 52%;
-    --accent-foreground: 100 90% 5%;
+    --card:              136 18% 9%;
+    --card-foreground:   100 12% 92%;
+    --popover:           134 14% 13%;
+    --popover-foreground: 100 12% 92%;
+    --secondary:         134 14% 14%;
+    --secondary-foreground: 100 12% 92%;
+    --muted:             134 12% 13%;
+    --muted-foreground:  110 10% 65%;
+    --accent:            75 100% 50%;
+    --accent-foreground: 138 30% 8%;
     --destructive:       4 78% 56%;
     --destructive-foreground: 0 0% 98%;
     --warning:           32 88% 56%;
-    --warning-foreground: 100 90% 5%;
+    --warning-foreground: 138 30% 8%;
     --info:              210 90% 70%;
 
-    /* gradientes & sombras */
+    /* gradientes & sombras (suaves) */
     --gradient-primary: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--primary-glow)));
     --gradient-surface: linear-gradient(180deg, hsl(var(--bg-elev-1)), hsl(var(--background)));
-    --gradient-result:  linear-gradient(160deg, hsl(var(--bg-elev-1)), hsl(var(--bg-elev-2)));
-    --shadow-glow:      0 0 24px -4px hsl(var(--primary) / 0.45);
-    --shadow-card:      0 8px 24px -12px hsl(140 50% 2% / 0.6);
-    --shadow-pop:       0 12px 32px -12px hsl(140 50% 2% / 0.8);
+    --gradient-result:  linear-gradient(160deg, hsl(var(--bg-elev-2)), hsl(var(--bg-elev-1)));
+    --shadow-glow:      0 0 0 1px hsl(var(--primary) / 0.25);
+    --shadow-card:      0 4px 16px -8px hsl(140 60% 2% / 0.6);
+    --shadow-pop:       0 12px 32px -12px hsl(140 60% 2% / 0.8);
+    --shadow-soft:      0 1px 0 hsl(0 0% 100% / 0.03) inset, 0 6px 24px -12px hsl(140 60% 2% / 0.5);
 
     /* animação */
     --motion-fast:   150ms cubic-bezier(0.4, 0, 0.2, 1);
@@ -66,52 +68,49 @@
     --motion-bounce: 320ms cubic-bezier(0.34, 1.56, 0.64, 1);
 
     /* tipografia */
-    --font-display: 'Rajdhani', sans-serif;
-    --font-body:    'Barlow', sans-serif;
+    --font-display: 'Plus Jakarta Sans', system-ui, sans-serif;
+    --font-body:    'Plus Jakarta Sans', system-ui, sans-serif;
     --font-mono:    'JetBrains Mono', ui-monospace, monospace;
-    --metallic-shine: linear-gradient(135deg, hsl(var(--bg-elev-1)) 0%, hsl(var(--bg-elev-2)) 100%);
-    --shadow-neon: 0 0 18px -2px hsl(var(--primary) / 0.45);
 
-    --radius: 0.625rem;
+    --radius: 1rem;
 
     /* layout */
-    --topbar-h: 56px;
-    --navbar-h: 64px;
+    --topbar-h: 64px;
+    --navbar-h: 72px;
     --app-max-w: 480px;
 
     /* sidebar (shadcn) — não usado, mas mantém compat */
-    --sidebar-background: 138 22% 9%;
-    --sidebar-foreground: 100 15% 90%;
-    --sidebar-primary: 75 70% 52%;
-    --sidebar-primary-foreground: 100 90% 5%;
-    --sidebar-accent: 135 18% 16%;
-    --sidebar-accent-foreground: 100 15% 90%;
-    --sidebar-border: 135 20% 15%;
-    --sidebar-ring: 75 70% 52%;
+    --sidebar-background: 136 18% 9%;
+    --sidebar-foreground: 100 12% 92%;
+    --sidebar-primary: 75 100% 50%;
+    --sidebar-primary-foreground: 138 30% 8%;
+    --sidebar-accent: 134 14% 14%;
+    --sidebar-accent-foreground: 100 12% 92%;
+    --sidebar-border: 135 14% 16%;
+    --sidebar-ring: 75 100% 50%;
   }
 
-  /* App é dark-only. Mantemos .dark com os mesmos valores
-     para não quebrar componentes shadcn que dependem dela. */
+  /* App é dark-only. .dark mantém compat shadcn. */
   .dark {
-    --background: 140 25% 6%;
-    --foreground: 100 15% 90%;
-    --card: 138 22% 9%;
-    --card-foreground: 100 15% 90%;
-    --popover: 135 18% 12%;
-    --popover-foreground: 100 15% 90%;
-    --primary: 75 70% 52%;
-    --primary-foreground: 100 90% 5%;
-    --secondary: 135 18% 16%;
-    --secondary-foreground: 100 15% 90%;
-    --muted: 135 18% 14%;
-    --muted-foreground: 110 15% 60%;
-    --accent: 75 70% 52%;
-    --accent-foreground: 100 90% 5%;
+    --background: 138 22% 5%;
+    --foreground: 100 12% 92%;
+    --card: 136 18% 9%;
+    --card-foreground: 100 12% 92%;
+    --popover: 134 14% 13%;
+    --popover-foreground: 100 12% 92%;
+    --primary: 75 100% 50%;
+    --primary-foreground: 138 30% 8%;
+    --secondary: 134 14% 14%;
+    --secondary-foreground: 100 12% 92%;
+    --muted: 134 12% 13%;
+    --muted-foreground: 110 10% 65%;
+    --accent: 75 100% 50%;
+    --accent-foreground: 138 30% 8%;
     --destructive: 4 78% 56%;
     --destructive-foreground: 0 0% 98%;
-    --border: 135 20% 15%;
-    --input: 135 18% 20%;
-    --ring: 75 70% 52%;
+    --border: 135 14% 16%;
+    --input: 135 12% 22%;
+    --ring: 75 100% 50%;
   }
 }
 
@@ -130,13 +129,11 @@
     -webkit-tap-highlight-color: transparent;
   }
 
-  /* tipografia display */
   h1, h2, h3, h4, .font-display {
     font-family: var(--font-display);
-    letter-spacing: 0.02em;
+    letter-spacing: -0.01em;
   }
 
-  /* scrollbar fina */
   ::-webkit-scrollbar { width: 4px; height: 4px; }
   ::-webkit-scrollbar-track { background: hsl(var(--background)); }
   ::-webkit-scrollbar-thumb {
@@ -144,7 +141,6 @@
     border-radius: 4px;
   }
 
-  /* esconder spinners de number inputs */
   input[type="number"]::-webkit-outer-spin-button,
   input[type="number"]::-webkit-inner-spin-button {
     -webkit-appearance: none;
@@ -156,6 +152,7 @@
 @layer utilities {
   .font-display { font-family: var(--font-display); }
   .font-body { font-family: var(--font-body); }
+  .font-mono { font-family: var(--font-mono); }
 
   .text-dim { color: hsl(var(--text-dim)); }
   .text-muted-fg { color: hsl(var(--text-muted)); }
@@ -170,11 +167,14 @@
 
   .shadow-glow { box-shadow: var(--shadow-glow); }
   .shadow-card { box-shadow: var(--shadow-card); }
+  .shadow-soft { box-shadow: var(--shadow-soft); }
 
   .safe-bottom { padding-bottom: env(safe-area-inset-bottom, 0px); }
 
   .scrollbar-none::-webkit-scrollbar { display: none; }
   .scrollbar-none { -ms-overflow-style: none; scrollbar-width: none; }
+
+  .num-mono { font-variant-numeric: tabular-nums; }
 
   .animate-fade-up {
     animation: fade-up 0.32s cubic-bezier(0.4, 0, 0.2, 1) both;
@@ -183,79 +183,28 @@
     animation: pop 0.32s cubic-bezier(0.34, 1.56, 0.64, 1) both;
   }
 
-  /* Carbon mesh — pontos sutis no fundo */
-  .carbon-mesh {
-    background-color: hsl(var(--background));
-    background-image: radial-gradient(circle at 1px 1px, hsl(0 0% 10%) 1px, transparent 0);
-    background-size: 4px 4px;
-  }
-
-  /* Grid técnico — usado dentro de seções */
-  .technical-grid {
-    background-image:
-      linear-gradient(hsl(var(--primary) / 0.06) 1px, transparent 1px),
-      linear-gradient(90deg, hsl(var(--primary) / 0.06) 1px, transparent 1px);
-    background-size: 32px 32px;
-  }
-
-  /* canto chanfrado dos dois lados (Tokyo) */
-  .chamfer-card {
-    clip-path: polygon(
-      0% 12px, 12px 0%,
-      100% 0%, 100% calc(100% - 12px),
-      calc(100% - 12px) 100%, 0% 100%
-    );
-  }
-  .chamfer {
-    clip-path: polygon(
-      0% 8px, 8px 0%,
-      100% 0%, 100% calc(100% - 8px),
-      calc(100% - 8px) 100%, 0% 100%
-    );
-  }
-  .chamfer-sm {
-    clip-path: polygon(
-      0% 4px, 4px 0%,
-      100% 0%, 100% calc(100% - 4px),
-      calc(100% - 4px) 100%, 0% 100%
-    );
-  }
-
-  /* brilho metálico sutil sobre cards */
-  .metallic-shine { background-image: var(--metallic-shine); }
-
-  /* halo neon */
-  .glow-green { box-shadow: var(--shadow-neon); }
-
-  /* numeração de canto */
+  /* compat: aliases que mantêm componentes legados sem efeitos futuristas */
+  .chamfer-card { border-radius: 1.25rem; }
+  .chamfer { border-radius: 1rem; }
+  .chamfer-sm { border-radius: 0.625rem; }
+  .metallic-shine { background-image: none; }
+  .glow-green { box-shadow: 0 0 0 1px hsl(var(--primary) / 0.35); }
+  .neon-dot { box-shadow: 0 0 8px hsl(var(--primary) / 0.6); }
+  .neon-text { text-shadow: none; }
+  .carbon-mesh { background-color: hsl(var(--background)); background-image: none; }
+  .technical-grid { background-image: none; }
   .corner-tag {
-    position: absolute;
-    top: 0;
-    right: 0;
-    padding: 2px 6px;
-    font-family: var(--font-mono);
-    font-size: 8px;
-    color: hsl(var(--text-dim));
-    letter-spacing: 0.1em;
-  }
-
-  .num-mono { font-variant-numeric: tabular-nums; }
-  .font-mono { font-family: var(--font-mono); }
-
-  .neon-dot {
-    box-shadow: 0 0 8px hsl(var(--primary)), 0 0 2px hsl(var(--primary));
-  }
-
-  .neon-text {
-    text-shadow: 0 0 12px hsl(var(--primary) / 0.6);
+    position: absolute; top: 0; right: 0; padding: 2px 6px;
+    font-family: var(--font-mono); font-size: 9px;
+    color: hsl(var(--text-dim)); letter-spacing: 0.1em;
   }
 }
 
 @keyframes fade-up {
-  from { opacity: 0; transform: translateY(10px); }
+  from { opacity: 0; transform: translateY(8px); }
   to   { opacity: 1; transform: translateY(0); }
 }
 @keyframes pop {
-  from { opacity: 0; transform: scale(0.94); }
+  from { opacity: 0; transform: scale(0.96); }
   to   { opacity: 1; transform: scale(1); }
 }

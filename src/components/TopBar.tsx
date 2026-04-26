@@ -5,9 +5,9 @@ import logo from "@/assets/logo-calculadora-racing.png";
 export function TopBar() {
   const { mode, setMode } = useSetup();
   return (
-    <header className="relative z-10 flex h-[var(--topbar-h)] flex-shrink-0 items-center justify-between border-b border-border bg-background/90 px-4 backdrop-blur-md">
+    <header className="sticky top-0 z-20 flex h-[var(--topbar-h)] flex-shrink-0 items-center justify-between bg-background/80 px-5 backdrop-blur-xl">
       <div className="flex items-center gap-3">
-        <div className="chamfer-sm flex size-10 items-center justify-center bg-primary p-1.5">
+        <div className="flex size-10 items-center justify-center rounded-2xl bg-primary p-2 shadow-soft">
           <img
             src={logo}
             alt="Calculadora Racing"
@@ -15,26 +15,25 @@ export function TopBar() {
           />
         </div>
         <div>
-          <p className="text-[9px] font-bold uppercase tracking-[0.3em] text-text-dim leading-none">
-            Preparação de Motor
+          <p className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-primary/70 leading-none">
+            Performance Hub
           </p>
-          <h1 className="mt-1 font-display text-[16px] font-bold leading-none tracking-tight text-foreground">
-            CALCULADORA <span className="text-primary">RACING</span>
+          <h1 className="mt-1 text-[15px] font-bold leading-none tracking-tight text-foreground">
+            CALC <span className="text-primary">RACING</span>
           </h1>
         </div>
       </div>
 
-      <div className="flex flex-col items-end gap-1.5">
-        <div className="flex items-center gap-1.5">
-          <span className="size-1.5 rounded-full bg-primary neon-dot animate-pulse" />
-          <span className="font-mono text-[9px] uppercase tracking-widest text-primary">
-            ATIVO
-          </span>
-        </div>
-        <div className="chamfer-sm flex overflow-hidden border border-border-strong">
-          <ModeBtn current={mode} value="iniciante" onSelect={setMode}>Iniciante</ModeBtn>
-          <ModeBtn current={mode} value="pro" onSelect={setMode}>Pro</ModeBtn>
-        </div>
+      {/* Toggle iniciante / pro */}
+      <div className="relative flex items-center rounded-full bg-bg-elev-2 p-1">
+        <span
+          className={cn(
+            "absolute top-1 h-[calc(100%-8px)] w-[calc(50%-4px)] rounded-full bg-primary shadow-soft transition-transform duration-300 ease-out",
+            mode === "pro" ? "translate-x-[calc(100%+0px)]" : "translate-x-0"
+          )}
+        />
+        <ModeBtn current={mode} value="iniciante" onSelect={setMode}>Fácil</ModeBtn>
+        <ModeBtn current={mode} value="pro" onSelect={setMode}>Pro</ModeBtn>
       </div>
     </header>
   );
@@ -51,8 +50,8 @@ function ModeBtn({
       type="button"
       onClick={() => onSelect(value)}
       className={cn(
-        "px-2.5 py-1 font-mono text-[9px] font-bold uppercase tracking-widest transition-colors",
-        active ? "bg-primary text-primary-foreground" : "bg-bg-elev-2 text-text-dim hover:text-text-muted"
+        "relative z-10 px-4 py-1.5 text-[11px] font-bold uppercase tracking-wider transition-colors",
+        active ? "text-primary-foreground" : "text-text-dim"
       )}
     >
       {children}

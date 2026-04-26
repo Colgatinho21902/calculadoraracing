@@ -9,22 +9,22 @@ export type CalcId =
 export const CALCS: {
   id: CalcId; name: string; tag: string; Icon: typeof Cog; isNew?: boolean;
 }[] = [
-  { id: "cilindrada",  name: "Cilindrada",   tag: "VOLUME",     Icon: Cog },
-  { id: "taxa",        name: "Taxa Comp.",   tag: "PRESSÃO",    Icon: Flame },
-  { id: "vmp",         name: "VMP",          tag: "VELOCIDADE", Icon: MoveVertical },
-  { id: "rl",          name: "R/L Biela",    tag: "RAZÃO",      Icon: LinkIcon },
-  { id: "transmissao", name: "Transmissão",  tag: "RELAÇÃO",    Icon: Zap },
-  { id: "carburador",  name: "Carb / TBI",   tag: "MISTURA",    Icon: Wind },
-  { id: "dutos",       name: "Dutos",        tag: "FLUXO",      Icon: Waves },
-  { id: "valvulas",    name: "Válvulas",     tag: "VÁLVULA",    Icon: Wrench },
-  { id: "bicos",       name: "Bicos Inj.",   tag: "INJEÇÃO",    Icon: Syringe },
-  { id: "potencia",    name: "Potência",     tag: "POTÊNCIA",   Icon: TrendingUp },
-  { id: "escape",      name: "Escape",       tag: "ESCAPE",     Icon: GaugeIcon },
-  { id: "peso",        name: "Peso / Pot.",  tag: "P/PESO",     Icon: Scale },
-  { id: "comando",     name: "Comando",      tag: "CAME",       Icon: Timer,    isNew: true },
-  { id: "squish",      name: "Squish",       tag: "FOLGA",      Icon: Layers,   isNew: true },
-  { id: "afr",         name: "AFR Alvo",     tag: "MISTURA λ",  Icon: Droplets, isNew: true },
-  { id: "avanco",      name: "Avanço Ign.",  tag: "IGNIÇÃO",    Icon: Sparkles, isNew: true },
+  { id: "cilindrada",  name: "Cilindrada",   tag: "Volume",     Icon: Cog },
+  { id: "taxa",        name: "Taxa Comp.",   tag: "Pressão",    Icon: Flame },
+  { id: "vmp",         name: "VMP",          tag: "Velocidade", Icon: MoveVertical },
+  { id: "rl",          name: "R/L Biela",    tag: "Geometria",  Icon: LinkIcon },
+  { id: "transmissao", name: "Transmissão",  tag: "Relação",    Icon: Zap },
+  { id: "carburador",  name: "Carb / TBI",   tag: "Mistura",    Icon: Wind },
+  { id: "dutos",       name: "Dutos",        tag: "Fluxo",      Icon: Waves },
+  { id: "valvulas",    name: "Válvulas",     tag: "Válvula",    Icon: Wrench },
+  { id: "bicos",       name: "Bicos Inj.",   tag: "Injeção",    Icon: Syringe },
+  { id: "potencia",    name: "Potência",     tag: "Potência",   Icon: TrendingUp },
+  { id: "escape",      name: "Escape",       tag: "Escape",     Icon: GaugeIcon },
+  { id: "peso",        name: "Peso / Pot.",  tag: "P/Peso",     Icon: Scale },
+  { id: "comando",     name: "Comando",      tag: "Came",       Icon: Timer,    isNew: true },
+  { id: "squish",      name: "Squish",       tag: "Folga",      Icon: Layers,   isNew: true },
+  { id: "afr",         name: "AFR Alvo",     tag: "Mistura λ",  Icon: Droplets, isNew: true },
+  { id: "avanco",      name: "Avanço Ign.",  tag: "Ignição",    Icon: Sparkles, isNew: true },
 ];
 
 export function CalcGrid({
@@ -35,12 +35,12 @@ export function CalcGrid({
   onOpen: (id: CalcId) => void;
 }) {
   return (
-    <div className="px-4 py-5">
-      <div className="mb-3 flex items-end justify-between px-0.5">
-        <span className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-text-dim">
-          02 // Calculadoras
-        </span>
-        <span className="font-mono text-[10px] uppercase tracking-widest text-text-dim">
+    <div className="px-5 pt-2 pb-6">
+      <div className="mb-3 flex items-center justify-between px-1">
+        <h2 className="text-[15px] font-bold tracking-tight text-foreground">
+          Calculadoras
+        </h2>
+        <span className="text-[11px] font-semibold text-text-dim">
           {CALCS.length} disponíveis
         </span>
       </div>
@@ -54,59 +54,30 @@ export function CalcGrid({
               type="button"
               onClick={() => onOpen(id)}
               className={cn(
-                "chamfer-card group relative flex flex-col p-4 text-left transition-all metallic-shine",
-                "active:scale-[0.98]",
+                "group relative flex flex-col rounded-3xl bg-bg-elev-1 p-4 text-left shadow-soft transition-all",
+                "active:scale-[0.97]",
                 isActive
-                  ? "border border-primary bg-primary/10 glow-green"
-                  : "border border-border-strong bg-bg-elev-1 hover:border-primary/50"
+                  ? "ring-1 ring-primary"
+                  : "hover:bg-bg-elev-2"
               )}
             >
-              {/* tag superior */}
-              <div className="mb-3 flex items-center justify-between">
-                <span
-                  className={cn(
-                    "font-mono text-[10px] font-bold tracking-widest transition-colors",
-                    isActive ? "text-primary" : "text-primary/70 group-hover:text-primary"
-                  )}
-                >
-                  [ {tag} ]
-                </span>
-                <Icon
-                  className={cn(
-                    "size-3.5 transition-colors",
-                    isActive ? "text-primary" : "text-text-dim group-hover:text-primary"
-                  )}
-                />
+              <div className="mb-3 flex size-10 items-center justify-center rounded-2xl bg-primary/10">
+                <Icon className="size-[18px] text-primary" />
               </div>
 
-              {/* nome do módulo */}
-              <h3
-                className={cn(
-                  "font-display text-[13px] font-bold uppercase leading-tight tracking-tight transition-colors",
-                  isActive ? "text-primary" : "text-foreground group-hover:text-primary"
-                )}
-              >
+              <span className="mb-1 text-[10px] font-bold uppercase tracking-wider text-primary/80">
+                {tag}
+              </span>
+
+              <h3 className="text-[14px] font-bold leading-tight tracking-tight text-foreground">
                 {name}
               </h3>
 
-              {/* rodapé com badge NEW ou linha decorativa */}
-              <div className="mt-4 flex items-end justify-between">
-                {isNew ? (
-                  <span className="chamfer-sm bg-primary/15 px-1.5 py-0.5 font-mono text-[8px] font-bold uppercase tracking-widest text-primary">
-                    NOVO
-                  </span>
-                ) : (
-                  <span className="font-mono text-[9px] uppercase text-text-dim">abrir</span>
-                )}
-                <span
-                  className={cn(
-                    "font-mono text-xs transition-transform",
-                    isActive ? "text-primary translate-x-0.5" : "text-text-dim group-hover:text-primary group-hover:translate-x-0.5"
-                  )}
-                >
-                  →
+              {isNew && (
+                <span className="absolute right-3 top-3 rounded-full bg-primary px-2 py-0.5 text-[9px] font-black uppercase tracking-wider text-primary-foreground">
+                  Novo
                 </span>
-              </div>
+              )}
             </button>
           );
         })}
