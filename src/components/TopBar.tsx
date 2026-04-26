@@ -1,9 +1,14 @@
+import { useNavigate } from "react-router-dom";
+import { LogOut, Shield } from "lucide-react";
 import { useSetup, type Mode } from "@/hooks/useSetup";
+import { useAuth } from "@/hooks/useAuth";
 import { cn } from "@/lib/utils";
 import logo from "@/assets/logo-calculadora-racing.png";
 
 export function TopBar() {
   const { mode, setMode } = useSetup();
+  const { isAdmin, signOut } = useAuth();
+  const navigate = useNavigate();
   return (
     <header className="sticky top-0 z-20 flex h-[var(--topbar-h)] flex-shrink-0 items-center justify-between bg-background/80 px-5 backdrop-blur-xl">
       <div className="flex items-center gap-3">
@@ -24,16 +29,40 @@ export function TopBar() {
         </div>
       </div>
 
-      {/* Toggle iniciante / pro */}
-      <div className="relative flex items-center rounded-full bg-bg-elev-2 p-1">
-        <span
-          className={cn(
-            "absolute top-1 h-[calc(100%-8px)] w-[calc(50%-4px)] rounded-full bg-primary shadow-soft transition-transform duration-300 ease-out",
-            mode === "pro" ? "translate-x-[calc(100%+0px)]" : "translate-x-0"
-          )}
-        />
-        <ModeBtn current={mode} value="iniciante" onSelect={setMode}>Fácil</ModeBtn>
-        <ModeBtn current={mode} value="pro" onSelect={setMode}>Pro</ModeBtn>
+      <div className="flex items-center gap-2">
+        {/* Toggle iniciante / pro */}
+        <div className="relative flex items-center rounded-full bg-bg-elev-2 p-1">
+          <span
+            className={cn(
+              "absolute top-1 h-[calc(100%-8px)] w-[calc(50%-4px)] rounded-full bg-primary shadow-soft transition-transform duration-300 ease-out",
+              mode === "pro" ? "translate-x-[calc(100%+0px)]" : "translate-x-0"
+            )}
+          />
+          <ModeBtn current={mode} value="iniciante" onSelect={setMode}>Fácil</ModeBtn>
+          <ModeBtn current={mode} value="pro" onSelect={setMode}>Pro</ModeBtn>
+        </div>
+
+        {isAdmin && (
+          <button
+            type="button"
+            onClick={() => navigate("/admin")}
+            aria-label="Painel admin"
+            className="size-10 grid place-items-center rounded-full bg-bg-elev-2 text-text-muted hover:text-primary active:scale-95 transition"
+          >
+            <Shield className="size-[18px]" />
+          </button>
+        )}
+        <button
+          type="button"
+          onClick={async () => {
+            await signOut();
+            navigate("/login", { replace: true });
+          }}
+          aria-label="Sair"
+          className="size-10 grid place-items-center rounded-full bg-bg-elev-2 text-text-muted hover:text-foreground active:scale-95 transition"
+        >
+          <LogOut className="size-[18px]" />
+        </button>
       </div>
     </header>
   );
