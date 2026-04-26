@@ -26,8 +26,8 @@ export function ComparadorPage() {
     <div className="space-y-4 px-4 py-4">
       <h2 className="font-display text-lg font-bold">Comparador A vs B</h2>
       <div className="grid grid-cols-2 gap-2">
-        <SetupSelect label="Setup A" value={aId} onChange={setAId} options={banco} />
-        <SetupSelect label="Setup B" value={bId} onChange={setBId} options={banco} />
+        <SetupSelect label="Setup A" value={aId} onChange={setAId} options={banco.map(b => ({ id: b.id, nome: b.nome, tipo: b.tipo }))} />
+        <SetupSelect label="Setup B" value={bId} onChange={setBId} options={banco.map(b => ({ id: b.id, nome: b.nome, tipo: b.tipo }))} />
       </div>
 
       {a && b && (
