@@ -90,10 +90,18 @@
     --sidebar-ring: 75 100% 50%;
   }
 
-  /* App é dark-only. .dark mantém compat shadcn. */
+  /* Dark mode (default) — equivale ao :root */
   .dark {
     --background: 138 22% 5%;
+    --bg-elev-1:  136 18% 9%;
+    --bg-elev-2:  134 14% 13%;
+    --bg-elev-3:  132 12% 17%;
+    --border:        135 14% 16%;
+    --border-strong: 135 12% 22%;
+    --input:         135 12% 22%;
     --foreground: 100 12% 92%;
+    --text-muted: 110 10% 65%;
+    --text-dim:   125 12% 45%;
     --card: 136 18% 9%;
     --card-foreground: 100 12% 92%;
     --popover: 134 14% 13%;
@@ -108,9 +116,47 @@
     --accent-foreground: 138 30% 8%;
     --destructive: 4 78% 56%;
     --destructive-foreground: 0 0% 98%;
-    --border: 135 14% 16%;
-    --input: 135 12% 22%;
-    --ring: 75 100% 50%;
+  }
+
+  /* Tema claro — fundo papel, mantém verde racing como destaque */
+  .light {
+    --background: 100 20% 97%;
+    --bg-elev-1:  100 14% 100%;
+    --bg-elev-2:  120 10% 94%;
+    --bg-elev-3:  120 8%  90%;
+
+    --border:        120 10% 88%;
+    --border-strong: 120 10% 80%;
+    --input:         120 10% 82%;
+    --ring:          85 70% 38%;
+
+    --foreground: 138 25% 10%;
+    --text-muted: 138 12% 32%;
+    --text-dim:   138 8%  48%;
+
+    --primary:           85 80% 36%;
+    --primary-foreground: 0 0% 100%;
+    --primary-glow:      85 80% 46%;
+    --primary-dim:       85 60% 30%;
+
+    --card: 100 14% 100%;
+    --card-foreground: 138 25% 10%;
+    --popover: 100 14% 100%;
+    --popover-foreground: 138 25% 10%;
+    --secondary: 120 10% 92%;
+    --secondary-foreground: 138 25% 10%;
+    --muted: 120 10% 92%;
+    --muted-foreground: 138 12% 32%;
+    --accent: 85 80% 36%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 4 78% 50%;
+    --destructive-foreground: 0 0% 100%;
+    --warning: 32 88% 48%;
+    --warning-foreground: 0 0% 100%;
+    --info: 210 80% 45%;
+
+    --shadow-soft: 0 1px 0 hsl(0 0% 100% / 0.5) inset, 0 6px 18px -12px hsl(140 30% 20% / 0.18);
+    --shadow-card: 0 4px 16px -8px hsl(140 30% 20% / 0.15);
   }
 }
 
