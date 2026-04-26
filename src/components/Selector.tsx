@@ -66,7 +66,7 @@ export function Selector() {
         </div>
 
         {motor && (
-          <div className="flex flex-wrap items-center gap-1.5 px-1">
+          <div className="flex flex-wrap items-center gap-2 px-1 pt-1">
             <SpecChip>{motor.cc}cc</SpecChip>
             <SpecChip>{motor.v}V</SpecChip>
             <SpecChip>Ø{motor.d}×{motor.c}mm</SpecChip>
@@ -139,7 +139,7 @@ export function Selector() {
 
 function SpecChip({ children }: { children: React.ReactNode }) {
   return (
-    <span className="rounded-full bg-bg-elev-2 px-2.5 py-1 text-[11px] font-semibold text-text-muted num-mono">
+    <span className="rounded-full bg-bg-elev-2 px-3 py-1.5 text-[11px] font-semibold text-text-muted num-mono leading-none">
       {children}
     </span>
   );

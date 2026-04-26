@@ -50,7 +50,7 @@ function ModeBtn({
       type="button"
       onClick={() => onSelect(value)}
       className={cn(
-        "relative z-10 px-4 py-1.5 text-[11px] font-bold uppercase tracking-wider transition-colors",
+        "relative z-10 px-5 py-2 text-[12px] font-bold uppercase tracking-wider transition-colors",
         active ? "text-primary-foreground" : "text-text-dim"
       )}
     >
