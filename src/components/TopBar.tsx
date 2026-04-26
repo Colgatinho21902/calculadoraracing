@@ -16,7 +16,7 @@ export function TopBar() {
         </div>
         <div>
           <p className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-primary/70 leading-none">
-            Performance Hub
+            Central de Performance
           </p>
           <h1 className="mt-1 text-[15px] font-bold leading-none tracking-tight text-foreground">
             Calculadora <span className="text-primary">Racing</span>
