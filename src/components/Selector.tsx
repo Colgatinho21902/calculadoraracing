@@ -43,22 +43,24 @@ export function Selector() {
             >
               <SelectValue placeholder="Toque para escolher um modelo" />
             </SelectTrigger>
-            <SelectContent className="max-h-[60vh] rounded-2xl border-border bg-bg-elev-1">
-              <SelectItem value="__none__" className="text-xs">Manual / Selecione</SelectItem>
+            <SelectContent className="max-h-[60vh] rounded-2xl border-border bg-bg-elev-1 p-1">
+              <SelectItem value="__none__" className="rounded-xl py-2.5 text-xs font-semibold text-text-dim">
+                Manual / Selecione
+              </SelectItem>
               <SelectGroup>
-                <SelectLabel className="text-[10px] font-bold uppercase tracking-widest text-primary">Honda</SelectLabel>
+                <SelectLabel className="px-3 pt-3 pb-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-primary">
+                  Honda
+                </SelectLabel>
                 {MODELOS_HONDA.map((k) => (
-                  <SelectItem key={k} value={k} className="text-xs">
-                    {k} · {HONDA[k].v}V
-                  </SelectItem>
+                  <ModelItem key={k} k={k} />
                 ))}
               </SelectGroup>
               <SelectGroup>
-                <SelectLabel className="text-[10px] font-bold uppercase tracking-widest text-primary">Yamaha</SelectLabel>
+                <SelectLabel className="px-3 pt-3 pb-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-primary">
+                  Yamaha
+                </SelectLabel>
                 {MODELOS_YAMAHA.map((k) => (
-                  <SelectItem key={k} value={k} className="text-xs">
-                    {k} · {HONDA[k].v}V
-                  </SelectItem>
+                  <ModelItem key={k} k={k} />
                 ))}
               </SelectGroup>
             </SelectContent>
