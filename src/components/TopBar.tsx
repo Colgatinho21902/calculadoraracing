@@ -10,7 +10,7 @@ export function TopBar() {
           Engine R&amp;D System
         </p>
         <h1 className="font-display text-xl font-bold leading-none tracking-tight">
-          RACING<span className="text-primary">CORE</span>
+          CALCULADORA <span className="text-primary">RACING</span>
         </h1>
       </div>
 

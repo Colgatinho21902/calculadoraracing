@@ -1,7 +1,7 @@
 {
   "name": "Calculadora Racing",
-  "short_name": "Racing",
-  "description": "Calculadora de preparação de motor — Honda Brasil",
+  "short_name": "Calc Racing",
+  "description": "Calculadora de preparação de motor — Honda & Yamaha Brasil",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#0c1410",
