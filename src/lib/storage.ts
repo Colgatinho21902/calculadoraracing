@@ -13,7 +13,7 @@ export type Setup = {
   fav: boolean;
 };
 
-export const SetupSchema: z.ZodType<Setup> = z.object({
+export const SetupSchema = z.object({
   id: z.string(),
   nome: z.string().min(1).max(60),
   tipo: z.string(),
@@ -24,8 +24,6 @@ export const SetupSchema: z.ZodType<Setup> = z.object({
   data: z.string(),
   fav: z.boolean(),
 });
-
-export type Setup = z.infer<typeof SetupSchema>;
 
 const KEY = "calculadoraRacing.banco.v2";
 
