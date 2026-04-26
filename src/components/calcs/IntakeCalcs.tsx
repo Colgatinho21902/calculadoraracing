@@ -61,7 +61,7 @@ export function DutosCalc({ onBack }: { onBack: () => void }) {
 
 // ============ VÁLVULAS ============
 export function ValvulasCalc({ onBack }: { onBack: () => void }) {
-  const { motor } = useSetup();
+  const { motor, mode } = useSetup();
   const { setLastResult } = useBanco();
   const { toast } = useToast();
   const [d, setD] = useState(motor ? String(motor.d) : "");
@@ -81,13 +81,15 @@ export function ValvulasCalc({ onBack }: { onBack: () => void }) {
   return (
     <CalcShell title="Válvulas" subtitle="Diâmetro ideal admissão e escape" onBack={onBack}>
       <NumberField label="Diâmetro do Cilindro (mm)" value={d} onChange={(e) => setD(e.target.value)} prefill={motor ? `${motor.d}mm` : undefined} placeholder="Ex: 57.3" />
-      <div className="mb-3.5">
-        <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wide text-text-muted">Perfil de Uso</label>
-        <select value={perfil} onChange={(e) => setPerfil(e.target.value as "rua" | "comp")} className="w-full appearance-none rounded-lg border-[1.5px] border-border-strong surface-2 px-3 py-2.5 text-[14px] text-foreground focus:border-primary focus:outline-none">
-          <option value="rua">Rua / Carburador (0.50×)</option>
-          <option value="comp">Competição / Injeção (0.52×)</option>
-        </select>
-      </div>
+      {mode === "pro" && (
+        <div className="mb-3.5">
+          <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wide text-text-muted">Perfil de Uso</label>
+          <select value={perfil} onChange={(e) => setPerfil(e.target.value as "rua" | "comp")} className="w-full appearance-none rounded-lg border-[1.5px] border-border-strong surface-2 px-3 py-2.5 text-[14px] text-foreground focus:border-primary focus:outline-none">
+            <option value="rua">Rua / Carburador (0.50×)</option>
+            <option value="comp">Competição / Injeção (0.52×)</option>
+          </select>
+        </div>
+      )}
       <div className="flex flex-col gap-2">
         <Button onClick={calc}><Play className="size-4" /> Calcular Válvulas</Button>
         <Button onClick={clear} variant="secondary"><Eraser className="size-4" /> Limpar</Button>
