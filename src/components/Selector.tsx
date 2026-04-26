@@ -86,15 +86,25 @@ export function Selector() {
           </span>
           <Select value={fuel} onValueChange={(v) => setFuel(v as FuelKey)}>
             <SelectTrigger
-              className="h-11 w-full rounded-2xl border-0 bg-bg-elev-1 px-4 text-[12px] font-bold text-foreground shadow-soft focus:ring-1 focus:ring-primary focus:ring-offset-0"
+              className="h-11 w-full rounded-2xl border-0 bg-bg-elev-1 px-3 text-[12px] font-bold text-foreground shadow-soft focus:ring-1 focus:ring-primary focus:ring-offset-0 [&>svg]:text-primary [&>svg]:opacity-100"
               aria-label="Selecionar combustível"
             >
-              <SelectValue />
+              <SelectValue>
+                <span className="flex items-center gap-2 truncate">
+                  <span className="text-base leading-none">{FUEL[fuel].emoji}</span>
+                  <span className="truncate">{FUEL[fuel].label}</span>
+                  <span className="num-mono text-[10px] font-bold text-primary">{FUEL[fuel].oct}RON</span>
+                </span>
+              </SelectValue>
             </SelectTrigger>
             <SelectContent className="rounded-2xl border-border bg-bg-elev-1">
               {(Object.entries(FUEL) as [FuelKey, typeof FUEL[FuelKey]][]).map(([k, v]) => (
                 <SelectItem key={k} value={k} className="text-xs">
-                  {v.emoji} {v.label} · {v.oct}RON
+                  <span className="flex items-center gap-2">
+                    <span className="text-base">{v.emoji}</span>
+                    <span className="font-semibold">{v.label}</span>
+                    <span className="num-mono text-[10px] font-bold text-primary">· {v.oct}RON</span>
+                  </span>
                 </SelectItem>
               ))}
             </SelectContent>
