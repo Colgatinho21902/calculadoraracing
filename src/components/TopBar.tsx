@@ -18,8 +18,8 @@ export function TopBar() {
           <p className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-primary/70 leading-none">
             Performance Hub
           </p>
-          <h1 className="mt-1 text-[16px] font-black uppercase leading-none tracking-[0.04em] text-foreground" style={{ fontFamily: "'Orbitron', sans-serif" }}>
-            CALC <span className="text-primary">RACING</span>
+          <h1 className="mt-1 text-[15px] font-bold leading-none tracking-tight text-foreground">
+            Calculadora <span className="text-primary">Racing</span>
           </h1>
         </div>
       </div>
