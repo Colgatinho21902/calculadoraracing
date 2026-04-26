@@ -4,37 +4,36 @@ import { cn } from "@/lib/utils";
 export function TopBar() {
   const { mode, setMode } = useSetup();
   return (
-    <header className="flex h-[var(--topbar-h)] flex-shrink-0 items-center gap-2 border-b border-border bg-background px-4">
-      <div className="font-display leading-tight">
-        <div className="text-lg font-bold tracking-wider">
-          CALCULADORA<span className="text-primary"> RACING</span>
-        </div>
-        <div className="-mt-0.5 text-[9px] font-medium uppercase tracking-[0.18em] text-text-dim">
-          ▲ HONDA · BRASIL
-        </div>
+    <header className="relative z-10 flex h-[var(--topbar-h)] flex-shrink-0 items-end justify-between border-b border-primary/20 bg-background px-5 pb-2 pt-3">
+      <div>
+        <p className="mb-0.5 text-[9px] font-semibold uppercase tracking-[0.22em] text-primary/60">
+          Engine R&amp;D System
+        </p>
+        <h1 className="font-display text-xl font-bold leading-none tracking-tight">
+          RACING<span className="text-primary">CORE</span>
+        </h1>
       </div>
-      <div className="ml-auto flex overflow-hidden rounded-full border border-border surface-2">
-        <ModeBtn current={mode} value="iniciante" onSelect={setMode}>
-          Iniciante
-        </ModeBtn>
-        <ModeBtn current={mode} value="pro" onSelect={setMode}>
-          Pro
-        </ModeBtn>
+
+      <div className="flex flex-col items-end gap-1">
+        <div className="flex items-center gap-1.5">
+          <span className="font-mono text-[9px] uppercase tracking-wider text-primary/40">
+            SYS_VER 4.2.0
+          </span>
+          <span className="size-1.5 rounded-full bg-primary neon-dot animate-pulse" />
+        </div>
+        <div className="flex overflow-hidden rounded-sm border border-border-strong">
+          <ModeBtn current={mode} value="iniciante" onSelect={setMode}>Iniciante</ModeBtn>
+          <ModeBtn current={mode} value="pro" onSelect={setMode}>Pro</ModeBtn>
+        </div>
       </div>
     </header>
   );
 }
 
 function ModeBtn({
-  current,
-  value,
-  onSelect,
-  children,
+  current, value, onSelect, children,
 }: {
-  current: Mode;
-  value: Mode;
-  onSelect: (m: Mode) => void;
-  children: React.ReactNode;
+  current: Mode; value: Mode; onSelect: (m: Mode) => void; children: React.ReactNode;
 }) {
   const active = current === value;
   return (
@@ -42,8 +41,8 @@ function ModeBtn({
       type="button"
       onClick={() => onSelect(value)}
       className={cn(
-        "px-3 py-1.5 font-display text-[10px] font-bold uppercase tracking-widest transition-colors",
-        active ? "bg-primary text-primary-foreground" : "text-text-dim hover:text-text-muted"
+        "px-2 py-0.5 font-display text-[9px] font-bold uppercase tracking-widest transition-colors",
+        active ? "bg-primary text-primary-foreground" : "surface-2 text-text-dim hover:text-text-muted"
       )}
     >
       {children}

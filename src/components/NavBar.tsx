@@ -12,7 +12,7 @@ const TABS: { id: Tab; label: string; Icon: typeof Database }[] = [
 
 export function NavBar({ tab, onChange }: { tab: Tab; onChange: (t: Tab) => void }) {
   return (
-    <nav className="fixed bottom-0 left-1/2 z-50 flex h-[calc(var(--navbar-h)+env(safe-area-inset-bottom,0px))] w-full max-w-[var(--app-max-w)] -translate-x-1/2 border-t border-border bg-bg-elev-1 safe-bottom">
+    <nav className="fixed bottom-0 left-1/2 z-50 flex h-[calc(var(--navbar-h)+env(safe-area-inset-bottom,0px))] w-full max-w-[var(--app-max-w)] -translate-x-1/2 border-t border-primary/30 bg-background/90 backdrop-blur-xl safe-bottom">
       {TABS.map(({ id, label, Icon }) => {
         const active = tab === id;
         return (
@@ -24,10 +24,16 @@ export function NavBar({ tab, onChange }: { tab: Tab; onChange: (t: Tab) => void
             aria-pressed={active}
             aria-label={label}
           >
+            <span
+              className={cn(
+                "mb-0.5 size-1.5 rounded-full transition-all",
+                active ? "bg-primary neon-dot" : "bg-transparent"
+              )}
+            />
             <Icon
               className={cn(
-                "size-5 transition-all",
-                active ? "text-primary drop-shadow-[0_0_4px_hsl(var(--primary))]" : "text-text-dim"
+                "size-[18px] transition-all",
+                active ? "text-primary" : "text-text-dim"
               )}
             />
             <span
@@ -38,9 +44,6 @@ export function NavBar({ tab, onChange }: { tab: Tab; onChange: (t: Tab) => void
             >
               {label}
             </span>
-            {active && (
-              <span className="absolute bottom-0 h-0.5 w-6 rounded bg-primary" />
-            )}
           </button>
         );
       })}
