@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ArrowLeft, Plus, Pencil, Trash2, Power } from "lucide-react";
-import { useAuth, usernameToEmail } from "@/hooks/useAuth";
+import { ArrowLeft, Plus, Pencil, Trash2, Power, KeyRound, ScrollText, Users } from "lucide-react";
+import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
@@ -15,59 +15,31 @@ type Row = {
   is_admin: boolean;
 };
 
+type LogRow = {
+  id: string;
+  user_id: string | null;
+  username: string | null;
+  event: string;
+  ip_address: string | null;
+  user_agent: string | null;
+  created_at: string;
+};
+
+type Tab = "users" | "logs";
+
+async function callAdmin(action: string, payload: Record<string, unknown>) {
+  const { data, error } = await supabase.functions.invoke("admin-users", {
+    body: { action, ...payload },
+  });
+  if (error) throw new Error(error.message);
+  if (data?.error) throw new Error(data.error);
+  return data;
+}
+
 export default function Admin() {
-  const { signOut } = useAuth();
+  const { signOut, user } = useAuth();
   const navigate = useNavigate();
-  const [rows, setRows] = useState<Row[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [editing, setEditing] = useState<Row | null>(null);
-  const [creating, setCreating] = useState(false);
-
-  const load = async () => {
-    setLoading(true);
-    const [{ data: profiles }, { data: roles }] = await Promise.all([
-      supabase.from("profiles").select("*").order("created_at", { ascending: false }),
-      supabase.from("user_roles").select("user_id,role"),
-    ]);
-    const adminSet = new Set((roles ?? []).filter((r) => r.role === "admin").map((r) => r.user_id));
-    setRows(
-      (profiles ?? []).map((p) => ({
-        id: p.id,
-        username: p.username,
-        display_name: p.display_name,
-        is_active: p.is_active,
-        expires_at: p.expires_at,
-        last_login_at: p.last_login_at,
-        is_admin: adminSet.has(p.id),
-      }))
-    );
-    setLoading(false);
-  };
-
-  useEffect(() => {
-    load();
-  }, []);
-
-  const toggleActive = async (r: Row) => {
-    const { error } = await supabase
-      .from("profiles")
-      .update({ is_active: !r.is_active })
-      .eq("id", r.id);
-    if (error) return toast.error("Erro ao alterar status");
-    toast.success(!r.is_active ? "Conta ativada" : "Conta desativada");
-    load();
-  };
-
-  const remove = async (r: Row) => {
-    if (!confirm(`Excluir o usuário "${r.username}"? Esta ação é permanente.`)) return;
-    // Removendo o profile, o cascade deleta de user_roles. auth.users continua —
-    // o admin precisa apagar manualmente no painel se quiser. Mas como o login
-    // checa profile, a conta fica inutilizável.
-    const { error } = await supabase.from("profiles").delete().eq("id", r.id);
-    if (error) return toast.error("Erro ao excluir");
-    toast.success("Usuário excluído");
-    load();
-  };
+  const [tab, setTab] = useState<Tab>("users");
 
   return (
     <div className="min-h-dvh bg-background safe-bottom">
@@ -91,78 +63,177 @@ export default function Admin() {
         </button>
       </header>
 
-      <div className="max-w-3xl mx-auto px-4 py-6">
-        <div className="flex items-center justify-between mb-4">
-          <p className="text-sm text-text-muted">
-            {rows.length} {rows.length === 1 ? "usuário" : "usuários"}
-          </p>
-          <button
-            onClick={() => setCreating(true)}
-            className="flex items-center gap-2 h-10 px-4 rounded-xl bg-primary text-primary-foreground font-display font-bold text-[13px] uppercase tracking-wider active:scale-95 transition"
-          >
-            <Plus className="size-4" />
-            Novo
-          </button>
+      <div className="max-w-3xl mx-auto px-4 py-5">
+        {/* Tabs */}
+        <div className="flex gap-1 p-1 rounded-xl bg-bg-elev-1 mb-5 w-fit">
+          <TabBtn active={tab === "users"} onClick={() => setTab("users")} icon={Users}>
+            Usuários
+          </TabBtn>
+          <TabBtn active={tab === "logs"} onClick={() => setTab("logs")} icon={ScrollText}>
+            Logs de acesso
+          </TabBtn>
         </div>
 
-        {loading ? (
-          <div className="text-center py-12 text-text-dim">Carregando...</div>
-        ) : rows.length === 0 ? (
-          <div className="text-center py-12 text-text-dim">Nenhum usuário cadastrado</div>
-        ) : (
-          <ul className="space-y-2">
-            {rows.map((r) => (
-              <li
-                key={r.id}
-                className="rounded-xl bg-bg-elev-1 p-4 flex items-center gap-3"
-              >
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <span className="font-display font-bold text-[15px] text-foreground">
-                      {r.username}
-                    </span>
-                    {r.is_admin && (
-                      <span className="text-[9px] font-mono uppercase tracking-wider px-1.5 py-0.5 rounded bg-primary/15 text-primary">
-                        Admin
-                      </span>
-                    )}
-                    {!r.is_active && (
-                      <span className="text-[9px] font-mono uppercase tracking-wider px-1.5 py-0.5 rounded bg-destructive/20 text-destructive">
-                        Inativo
-                      </span>
-                    )}
-                    {r.expires_at && new Date(r.expires_at) < new Date() && (
-                      <span className="text-[9px] font-mono uppercase tracking-wider px-1.5 py-0.5 rounded bg-warning/20 text-warning">
-                        Expirado
-                      </span>
-                    )}
-                  </div>
-                  <div className="mt-1 text-[11px] text-text-dim font-mono">
-                    {r.expires_at
-                      ? `Validade: ${new Date(r.expires_at).toLocaleDateString("pt-BR")}`
-                      : "Sem validade"}
-                    {" · "}
-                    {r.last_login_at
-                      ? `Último acesso: ${new Date(r.last_login_at).toLocaleDateString("pt-BR")}`
-                      : "Nunca acessou"}
-                  </div>
-                </div>
-                <div className="flex items-center gap-1">
-                  <IconBtn label="Ativar/desativar" onClick={() => toggleActive(r)}>
-                    <Power className="size-4" />
-                  </IconBtn>
-                  <IconBtn label="Editar" onClick={() => setEditing(r)}>
-                    <Pencil className="size-4" />
-                  </IconBtn>
-                  <IconBtn label="Excluir" onClick={() => remove(r)} danger>
-                    <Trash2 className="size-4" />
-                  </IconBtn>
-                </div>
-              </li>
-            ))}
-          </ul>
-        )}
+        {tab === "users" ? <UsersPanel currentUserId={user?.id ?? null} /> : <LogsPanel />}
       </div>
+    </div>
+  );
+}
+
+function TabBtn({
+  active,
+  onClick,
+  children,
+  icon: Icon,
+}: {
+  active: boolean;
+  onClick: () => void;
+  children: React.ReactNode;
+  icon: typeof Users;
+}) {
+  return (
+    <button
+      onClick={onClick}
+      className={`flex items-center gap-2 px-4 h-10 rounded-lg text-[13px] font-display font-bold uppercase tracking-wider transition ${
+        active ? "bg-primary text-primary-foreground" : "text-text-muted hover:text-foreground"
+      }`}
+    >
+      <Icon className="size-4" />
+      {children}
+    </button>
+  );
+}
+
+/* --------------------------------- USUÁRIOS -------------------------------- */
+
+function UsersPanel({ currentUserId }: { currentUserId: string | null }) {
+  const [rows, setRows] = useState<Row[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [editing, setEditing] = useState<Row | null>(null);
+  const [creating, setCreating] = useState(false);
+  const [resetting, setResetting] = useState<Row | null>(null);
+
+  const load = async () => {
+    setLoading(true);
+    const [{ data: profiles }, { data: roles }] = await Promise.all([
+      supabase.from("profiles").select("*").order("created_at", { ascending: false }),
+      supabase.from("user_roles").select("user_id,role"),
+    ]);
+    const adminSet = new Set(
+      (roles ?? []).filter((r) => r.role === "admin").map((r) => r.user_id)
+    );
+    setRows(
+      (profiles ?? []).map((p) => ({
+        id: p.id,
+        username: p.username,
+        display_name: p.display_name,
+        is_active: p.is_active,
+        expires_at: p.expires_at,
+        last_login_at: p.last_login_at,
+        is_admin: adminSet.has(p.id),
+      }))
+    );
+    setLoading(false);
+  };
+
+  useEffect(() => {
+    load();
+  }, []);
+
+  const toggleActive = async (r: Row) => {
+    try {
+      await callAdmin("set_active", { user_id: r.id, is_active: !r.is_active });
+      toast.success(!r.is_active ? "Conta ativada" : "Conta desativada");
+      load();
+    } catch (e: any) {
+      toast.error(e.message ?? "Erro ao alterar status");
+    }
+  };
+
+  const remove = async (r: Row) => {
+    if (r.id === currentUserId) return toast.error("Você não pode excluir a si mesmo");
+    if (!confirm(`Excluir o usuário "${r.username}"? Esta ação é permanente.`)) return;
+    try {
+      await callAdmin("delete_user", { user_id: r.id });
+      toast.success("Usuário excluído");
+      load();
+    } catch (e: any) {
+      toast.error(e.message ?? "Erro ao excluir");
+    }
+  };
+
+  return (
+    <>
+      <div className="flex items-center justify-between mb-4">
+        <p className="text-sm text-text-muted">
+          {rows.length} {rows.length === 1 ? "usuário" : "usuários"}
+        </p>
+        <button
+          onClick={() => setCreating(true)}
+          className="flex items-center gap-2 h-10 px-4 rounded-xl bg-primary text-primary-foreground font-display font-bold text-[13px] uppercase tracking-wider active:scale-95 transition"
+        >
+          <Plus className="size-4" />
+          Novo
+        </button>
+      </div>
+
+      {loading ? (
+        <div className="text-center py-12 text-text-dim">Carregando...</div>
+      ) : rows.length === 0 ? (
+        <div className="text-center py-12 text-text-dim">Nenhum usuário cadastrado</div>
+      ) : (
+        <ul className="space-y-2">
+          {rows.map((r) => (
+            <li key={r.id} className="rounded-xl bg-bg-elev-1 p-4 flex items-center gap-3">
+              <div className="flex-1 min-w-0">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="font-display font-bold text-[15px] text-foreground">
+                    {r.username}
+                  </span>
+                  {r.is_admin && (
+                    <span className="text-[9px] font-mono uppercase tracking-wider px-1.5 py-0.5 rounded bg-primary/15 text-primary">
+                      Admin
+                    </span>
+                  )}
+                  {!r.is_active && (
+                    <span className="text-[9px] font-mono uppercase tracking-wider px-1.5 py-0.5 rounded bg-destructive/20 text-destructive">
+                      Inativo
+                    </span>
+                  )}
+                  {r.expires_at && new Date(r.expires_at) < new Date() && (
+                    <span className="text-[9px] font-mono uppercase tracking-wider px-1.5 py-0.5 rounded bg-warning/20 text-warning">
+                      Expirado
+                    </span>
+                  )}
+                </div>
+                <div className="mt-1 text-[11px] text-text-dim font-mono">
+                  {r.expires_at
+                    ? `Validade: ${new Date(r.expires_at).toLocaleDateString("pt-BR")}`
+                    : "Sem validade"}
+                  {" · "}
+                  {r.last_login_at
+                    ? `Último acesso: ${new Date(r.last_login_at).toLocaleString("pt-BR")}`
+                    : "Nunca acessou"}
+                </div>
+              </div>
+              <div className="flex items-center gap-1">
+                <IconBtn label="Resetar senha" onClick={() => setResetting(r)}>
+                  <KeyRound className="size-4" />
+                </IconBtn>
+                <IconBtn label="Ativar/desativar" onClick={() => toggleActive(r)}>
+                  <Power className="size-4" />
+                </IconBtn>
+                <IconBtn label="Editar" onClick={() => setEditing(r)}>
+                  <Pencil className="size-4" />
+                </IconBtn>
+                <IconBtn label="Excluir" onClick={() => remove(r)} danger>
+                  <Trash2 className="size-4" />
+                </IconBtn>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
 
       {(editing || creating) && (
         <UserDialog
@@ -178,7 +249,15 @@ export default function Admin() {
           }}
         />
       )}
-    </div>
+
+      {resetting && (
+        <ResetPasswordDialog
+          row={resetting}
+          onClose={() => setResetting(null)}
+          onSaved={() => setResetting(null)}
+        />
+      )}
+    </>
   );
 }
 
@@ -197,6 +276,7 @@ function IconBtn({
     <button
       onClick={onClick}
       aria-label={label}
+      title={label}
       className={`size-10 grid place-items-center rounded-lg transition active:scale-95 ${
         danger
           ? "text-destructive hover:bg-destructive/10"
@@ -207,6 +287,8 @@ function IconBtn({
     </button>
   );
 }
+
+/* ---------------------------- DIALOG: NOVO/EDITAR --------------------------- */
 
 function UserDialog({
   row,
@@ -235,25 +317,13 @@ function UserDialog({
     setSaving(true);
     try {
       if (isNew) {
-        // Criar conta via signup admin (signup está desabilitado globalmente,
-        // mas signUp ainda funciona para o cliente — controlamos pela RLS de profiles)
-        // Como o signup está desabilitado, usamos a edge function admin? Não criamos
-        // edge function aqui — vamos usar signUp que requer signup habilitado.
-        // Solução: usamos signUp diretamente. Para isso re-habilitamos signup logicamente
-        // mas controlamos pelo fato de que apenas admin acessa essa tela.
-        const { error } = await supabase.auth.signUp({
-          email: usernameToEmail(username),
+        await callAdmin("create_user", {
+          username: username.trim().toLowerCase(),
           password,
-          options: {
-            data: {
-              username: username.trim().toLowerCase(),
-              display_name: displayName || username,
-              is_admin: isAdmin,
-              expires_at: expiresAt ? new Date(expiresAt).toISOString() : "",
-            },
-          },
+          display_name: displayName || username,
+          is_admin: isAdmin,
+          expires_at: expiresAt ? new Date(expiresAt).toISOString() : "",
         });
-        if (error) throw error;
         toast.success("Usuário criado");
       } else if (row) {
         const { error } = await supabase
@@ -265,7 +335,6 @@ function UserDialog({
           .eq("id", row.id);
         if (error) throw error;
 
-        // ajusta papel admin
         if (isAdmin !== row.is_admin) {
           if (isAdmin) {
             await supabase.from("user_roles").insert({ user_id: row.id, role: "admin" });
@@ -288,6 +357,207 @@ function UserDialog({
   };
 
   return (
+    <Modal title={isNew ? "Novo usuário" : "Editar usuário"} onClose={onClose}>
+      <div className="space-y-4">
+        <DField
+          label="Usuário"
+          value={username}
+          onChange={setUsername}
+          disabled={!isNew}
+          autoCapitalize="none"
+        />
+        {isNew && (
+          <DField label="Senha (mín. 6)" type="password" value={password} onChange={setPassword} />
+        )}
+        <DField label="Nome para exibição" value={displayName} onChange={setDisplayName} />
+        <DField label="Validade (opcional)" type="date" value={expiresAt} onChange={setExpiresAt} />
+
+        <label className="flex items-center gap-3 cursor-pointer select-none">
+          <input
+            type="checkbox"
+            checked={isAdmin}
+            onChange={(e) => setIsAdmin(e.target.checked)}
+            className="size-5 accent-primary"
+          />
+          <span className="text-sm text-foreground">Administrador</span>
+        </label>
+      </div>
+
+      <ModalActions onCancel={onClose} onSave={save} saving={saving} />
+    </Modal>
+  );
+}
+
+/* ---------------------------- DIALOG: RESET SENHA --------------------------- */
+
+function ResetPasswordDialog({
+  row,
+  onClose,
+  onSaved,
+}: {
+  row: Row;
+  onClose: () => void;
+  onSaved: () => void;
+}) {
+  const [password, setPassword] = useState("");
+  const [saving, setSaving] = useState(false);
+
+  const generate = () => {
+    const chars = "ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789";
+    let p = "";
+    for (let i = 0; i < 10; i++) p += chars[Math.floor(Math.random() * chars.length)];
+    setPassword(p);
+  };
+
+  const save = async () => {
+    if (password.length < 6) return toast.error("Senha precisa ter ao menos 6 caracteres");
+    setSaving(true);
+    try {
+      await callAdmin("reset_password", { user_id: row.id, new_password: password });
+      toast.success("Senha redefinida");
+      onSaved();
+    } catch (e: any) {
+      toast.error(e?.message ?? "Erro ao redefinir");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <Modal title={`Resetar senha — ${row.username}`} onClose={onClose}>
+      <div className="space-y-3">
+        <DField label="Nova senha" value={password} onChange={setPassword} />
+        <button
+          type="button"
+          onClick={generate}
+          className="text-[12px] font-mono uppercase tracking-wider text-primary hover:underline"
+        >
+          Gerar senha aleatória
+        </button>
+        <p className="text-[11px] text-text-dim">
+          Anote e envie ao usuário. A senha antiga deixa de funcionar imediatamente.
+        </p>
+      </div>
+      <ModalActions onCancel={onClose} onSave={save} saving={saving} saveLabel="Redefinir" />
+    </Modal>
+  );
+}
+
+/* ----------------------------------- LOGS ---------------------------------- */
+
+function LogsPanel() {
+  const [logs, setLogs] = useState<LogRow[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [filter, setFilter] = useState<string>("all");
+
+  const load = async () => {
+    setLoading(true);
+    let q = supabase
+      .from("access_logs")
+      .select("*")
+      .order("created_at", { ascending: false })
+      .limit(200);
+    if (filter !== "all") q = q.eq("event", filter);
+    const { data } = await q;
+    setLogs((data as LogRow[]) ?? []);
+    setLoading(false);
+  };
+
+  useEffect(() => {
+    load();
+  }, [filter]);
+
+  const events = [
+    { v: "all", l: "Todos" },
+    { v: "login", l: "Logins" },
+    { v: "logout", l: "Logouts" },
+    { v: "user_created", l: "Criados" },
+    { v: "user_deleted", l: "Excluídos" },
+    { v: "password_reset", l: "Senha resetada" },
+    { v: "user_activated", l: "Ativados" },
+    { v: "user_deactivated", l: "Desativados" },
+  ];
+
+  return (
+    <>
+      <div className="flex items-center justify-between mb-4 gap-3">
+        <select
+          value={filter}
+          onChange={(e) => setFilter(e.target.value)}
+          className="h-10 rounded-xl bg-bg-elev-1 px-3 text-sm text-foreground outline-none focus:ring-2 focus:ring-primary/60"
+        >
+          {events.map((e) => (
+            <option key={e.v} value={e.v}>
+              {e.l}
+            </option>
+          ))}
+        </select>
+        <button
+          onClick={load}
+          className="text-[12px] font-mono uppercase tracking-wider text-text-muted hover:text-foreground"
+        >
+          Atualizar
+        </button>
+      </div>
+
+      {loading ? (
+        <div className="text-center py-12 text-text-dim">Carregando...</div>
+      ) : logs.length === 0 ? (
+        <div className="text-center py-12 text-text-dim">Nenhum registro</div>
+      ) : (
+        <ul className="space-y-1.5">
+          {logs.map((l) => (
+            <li key={l.id} className="rounded-lg bg-bg-elev-1 p-3 flex items-center gap-3">
+              <EventBadge event={l.event} />
+              <div className="flex-1 min-w-0">
+                <div className="text-[13px] font-medium text-foreground truncate">
+                  {l.username ?? "—"}
+                </div>
+                <div className="text-[11px] text-text-dim font-mono truncate">
+                  {new Date(l.created_at).toLocaleString("pt-BR")}
+                  {l.ip_address ? ` · ${l.ip_address}` : ""}
+                </div>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </>
+  );
+}
+
+function EventBadge({ event }: { event: string }) {
+  const map: Record<string, { label: string; cls: string }> = {
+    login: { label: "Entrou", cls: "bg-primary/15 text-primary" },
+    logout: { label: "Saiu", cls: "bg-bg-elev-3 text-text-muted" },
+    user_created: { label: "Criado", cls: "bg-info/15 text-info" },
+    user_deleted: { label: "Excluído", cls: "bg-destructive/15 text-destructive" },
+    password_reset: { label: "Senha", cls: "bg-warning/15 text-warning" },
+    user_activated: { label: "Ativado", cls: "bg-primary/15 text-primary" },
+    user_deactivated: { label: "Desativado", cls: "bg-warning/15 text-warning" },
+  };
+  const m = map[event] ?? { label: event, cls: "bg-bg-elev-3 text-text-muted" };
+  return (
+    <span
+      className={`shrink-0 text-[10px] font-mono font-bold uppercase tracking-wider px-2 py-1 rounded ${m.cls}`}
+    >
+      {m.label}
+    </span>
+  );
+}
+
+/* --------------------------------- HELPERS --------------------------------- */
+
+function Modal({
+  title,
+  children,
+  onClose,
+}: {
+  title: string;
+  children: React.ReactNode;
+  onClose: () => void;
+}) {
+  return (
     <div
       className="fixed inset-0 z-50 bg-background/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-4"
       onClick={onClose}
@@ -296,52 +566,40 @@ function UserDialog({
         className="w-full max-w-sm rounded-2xl bg-bg-elev-1 p-6 shadow-pop"
         onClick={(e) => e.stopPropagation()}
       >
-        <h2 className="font-display font-bold text-lg mb-5">
-          {isNew ? "Novo usuário" : "Editar usuário"}
-        </h2>
-
-        <div className="space-y-4">
-          <DField
-            label="Usuário"
-            value={username}
-            onChange={setUsername}
-            disabled={!isNew}
-            autoCapitalize="none"
-          />
-          {isNew && (
-            <DField label="Senha (mín. 6)" type="password" value={password} onChange={setPassword} />
-          )}
-          <DField label="Nome para exibição" value={displayName} onChange={setDisplayName} />
-          <DField label="Validade (opcional)" type="date" value={expiresAt} onChange={setExpiresAt} />
-
-          <label className="flex items-center gap-3 cursor-pointer select-none">
-            <input
-              type="checkbox"
-              checked={isAdmin}
-              onChange={(e) => setIsAdmin(e.target.checked)}
-              className="size-5 accent-primary"
-            />
-            <span className="text-sm text-foreground">Administrador</span>
-          </label>
-        </div>
-
-        <div className="mt-6 flex gap-2">
-          <button
-            onClick={onClose}
-            disabled={saving}
-            className="flex-1 h-11 rounded-xl bg-bg-elev-3 text-foreground font-medium text-[13px] active:scale-95 transition"
-          >
-            Cancelar
-          </button>
-          <button
-            onClick={save}
-            disabled={saving}
-            className="flex-1 h-11 rounded-xl bg-primary text-primary-foreground font-display font-bold text-[13px] uppercase tracking-wider active:scale-95 transition disabled:opacity-60"
-          >
-            {saving ? "Salvando..." : "Salvar"}
-          </button>
-        </div>
+        <h2 className="font-display font-bold text-lg mb-5">{title}</h2>
+        {children}
       </div>
+    </div>
+  );
+}
+
+function ModalActions({
+  onCancel,
+  onSave,
+  saving,
+  saveLabel = "Salvar",
+}: {
+  onCancel: () => void;
+  onSave: () => void;
+  saving: boolean;
+  saveLabel?: string;
+}) {
+  return (
+    <div className="mt-6 flex gap-2">
+      <button
+        onClick={onCancel}
+        disabled={saving}
+        className="flex-1 h-11 rounded-xl bg-bg-elev-3 text-foreground font-medium text-[13px] active:scale-95 transition"
+      >
+        Cancelar
+      </button>
+      <button
+        onClick={onSave}
+        disabled={saving}
+        className="flex-1 h-11 rounded-xl bg-primary text-primary-foreground font-display font-bold text-[13px] uppercase tracking-wider active:scale-95 transition disabled:opacity-60"
+      >
+        {saving ? "Salvando..." : saveLabel}
+      </button>
     </div>
   );
 }
