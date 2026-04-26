@@ -134,9 +134,9 @@ export function BicosCalc({ onBack }: { onBack: () => void }) {
   return (
     <CalcShell title="Bicos Injetores" subtitle="Vazão necessária por bico" onBack={onBack}>
       <NumberField label="Potência (CV)" value={cv} onChange={(e) => setCv(e.target.value)} prefill={motor ? `${motor.cv}cv` : undefined} placeholder="Ex: 25" hint="Use a potência alvo (não a original). Use a calculadora de Potência Estimada." />
-      <NumberField label="Número de Bicos" value={nBicos} onChange={(e) => setNBicos(e.target.value)} placeholder="1" min={1} max={4} />
-      <NumberField label="Duty Cycle Máximo (%)" value={duty} onChange={(e) => setDuty(e.target.value)} placeholder="85" min={50} max={95} hint="Tempo máximo de abertura do bico. 80–85% é seguro; acima de 90% sobreaquece." />
-      <NumberField label="Pressão da Linha (bar)" value={pressao} onChange={(e) => setPressao(e.target.value)} placeholder="3" min={2} max={6} hint="Pressão de combustível. PGM-FI Honda usa 3 bar; alguns kits racing usam 4 bar (eleva vazão ~15%)." />
+      <NumberField advanced label="Número de Bicos" value={nBicos} onChange={(e) => setNBicos(e.target.value)} placeholder="1" min={1} max={4} />
+      <NumberField advanced label="Duty Cycle Máximo (%)" value={duty} onChange={(e) => setDuty(e.target.value)} placeholder="85" min={50} max={95} hint="Tempo máximo de abertura do bico. 80–85% é seguro; acima de 90% sobreaquece." />
+      <NumberField advanced label="Pressão da Linha (bar)" value={pressao} onChange={(e) => setPressao(e.target.value)} placeholder="3" min={2} max={6} hint="Pressão de combustível. PGM-FI Honda usa 3 bar; alguns kits racing usam 4 bar (eleva vazão ~15%)." />
       <div className="rounded-lg surface-2 px-3 py-2 mb-3.5 text-[11px] text-text-muted">
         Combustível selecionado: <strong className="text-primary">{FUEL[fuel].label}</strong> (BSFC {FUEL[fuel].bsfc} kg/kWh)
       </div>
