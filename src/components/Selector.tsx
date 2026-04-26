@@ -43,22 +43,24 @@ export function Selector() {
             >
               <SelectValue placeholder="Toque para escolher um modelo" />
             </SelectTrigger>
-            <SelectContent className="max-h-[60vh] rounded-2xl border-border bg-bg-elev-1">
-              <SelectItem value="__none__" className="text-xs">Manual / Selecione</SelectItem>
+            <SelectContent className="max-h-[60vh] rounded-2xl border-border bg-bg-elev-1 p-1">
+              <SelectItem value="__none__" className="rounded-xl py-2.5 text-xs font-semibold text-text-dim">
+                Manual / Selecione
+              </SelectItem>
               <SelectGroup>
-                <SelectLabel className="text-[10px] font-bold uppercase tracking-widest text-primary">Honda</SelectLabel>
+                <SelectLabel className="px-3 pt-3 pb-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-primary">
+                  Honda
+                </SelectLabel>
                 {MODELOS_HONDA.map((k) => (
-                  <SelectItem key={k} value={k} className="text-xs">
-                    {k} · {HONDA[k].v}V
-                  </SelectItem>
+                  <ModelItem key={k} k={k} />
                 ))}
               </SelectGroup>
               <SelectGroup>
-                <SelectLabel className="text-[10px] font-bold uppercase tracking-widest text-primary">Yamaha</SelectLabel>
+                <SelectLabel className="px-3 pt-3 pb-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-primary">
+                  Yamaha
+                </SelectLabel>
                 {MODELOS_YAMAHA.map((k) => (
-                  <SelectItem key={k} value={k} className="text-xs">
-                    {k} · {HONDA[k].v}V
-                  </SelectItem>
+                  <ModelItem key={k} k={k} />
                 ))}
               </SelectGroup>
             </SelectContent>
@@ -142,6 +144,31 @@ function SpecChip({ children }: { children: React.ReactNode }) {
     <span className="rounded-full bg-bg-elev-2 px-3 py-1.5 text-[11px] font-semibold text-text-muted num-mono leading-none">
       {children}
     </span>
+  );
+}
+
+function ModelItem({ k }: { k: string }) {
+  const m = HONDA[k];
+  const arrefLabel = m.arref === "ar" ? "Ar" : m.arref === "agua" ? "Água" : "Óleo";
+  return (
+    <SelectItem
+      value={k}
+      className="rounded-xl px-3 py-2.5 text-xs focus:bg-bg-elev-2 data-[state=checked]:bg-primary/10"
+    >
+      <div className="flex w-full items-center justify-between gap-3">
+        <div className="flex min-w-0 flex-col">
+          <span className="truncate text-[13px] font-bold tracking-tight text-foreground">
+            {k}
+          </span>
+          <span className="num-mono mt-0.5 text-[10px] font-semibold uppercase tracking-wider text-text-dim">
+            {m.cc}cc · {m.cv}cv · arref. {arrefLabel}
+          </span>
+        </div>
+        <span className="num-mono shrink-0 rounded-full bg-primary/15 px-2 py-0.5 text-[10px] font-bold text-primary">
+          {m.v}V
+        </span>
+      </div>
+    </SelectItem>
   );
 }
 
