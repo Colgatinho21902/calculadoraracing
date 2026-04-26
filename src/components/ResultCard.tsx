@@ -37,7 +37,7 @@ export function ResultCard({ title, gauge, meta, diagnostico, alert, onSave, cop
   }
 
   return (
-    <div className="mt-5 animate-fade-up rounded-3xl bg-bg-elev-1 p-5 shadow-soft ring-1 ring-primary/30">
+    <div className="mt-5 animate-result rounded-3xl bg-bg-elev-1 p-5 shadow-soft ring-1 ring-primary/30">
       <div className="flex items-center justify-between">
         <span className="flex items-center gap-1.5 rounded-full bg-primary/15 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-primary">
           <Sparkles className="size-3" /> Resultado
