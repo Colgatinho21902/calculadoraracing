@@ -1,0 +1,244 @@
+import { useState } from "react";
+import { Eraser, Play } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { CalcShell } from "@/components/CalcShell";
+import { NumberField } from "@/components/NumberField";
+import { ResultCard } from "@/components/ResultCard";
+import { SaveDialog } from "@/components/SaveDialog";
+import { useSetup } from "@/hooks/useSetup";
+import { useBanco } from "@/hooks/useBanco";
+import { PNEUS, MODAL } from "@/lib/data/honda";
+import { velocidadeKmh, diametroVenturiMm, fmt, clamp01 } from "@/lib/formulas";
+import { useToast } from "@/hooks/use-toast";
+import { cn } from "@/lib/utils";
+
+const num = (v: string) => parseFloat(v.replace(",", "."));
+
+// ============ TRANSMISSÃO ============
+export function TransmissaoCalc({ onBack }: { onBack: () => void }) {
+  const { motor, modal } = useSetup();
+  const { setLastResult } = useBanco();
+  const { toast } = useToast();
+  const [tab, setTab] = useState<"vel" | "cp">("vel");
+
+  // velocidade
+  const [coroa, setCoroa] = useState(motor ? String(motor.co) : "");
+  const [pinhao, setPinhao] = useState(motor ? String(motor.pi) : "");
+  const [fp, setFp] = useState(motor ? String(motor.fp) : "");
+  const [marcha, setMarcha] = useState("");
+  const [rm, setRm] = useState("");
+  const [rpm, setRpm] = useState("");
+  const [pneuKey, setPneuKey] = useState("");
+  const [pneuMm, setPneuMm] = useState("");
+  const [vel, setVel] = useState<number | null>(null);
+  const [saveOpen, setSaveOpen] = useState(false);
+
+  // cp tab
+  const [cpC, setCpC] = useState("");
+  const [cpP, setCpP] = useState("");
+  const [cpRel, setCpRel] = useState<number | null>(null);
+
+  const marchaOpts = motor ? Object.keys(motor.cb) : ["1", "2", "3", "4", "5"];
+
+  function onMarcha(v: string) {
+    setMarcha(v);
+    if (motor && motor.cb[v]) setRm(String(motor.cb[v]));
+  }
+
+  function calcVel() {
+    const c = num(coroa), p = num(pinhao), f = num(fp), r = num(rm), rp = num(rpm);
+    if (!c || !p || !f || !r || !rp || !pneuKey) return toast({ title: "⚠️ Preencha todos os campos", variant: "destructive" });
+    const dPneu = pneuKey === "manual" ? num(pneuMm) : PNEUS[pneuKey].mm;
+    if (!dPneu) return toast({ title: "⚠️ Insira o diâmetro do pneu", variant: "destructive" });
+    const v = velocidadeKmh({ rpm: rp, diaPneuMm: dPneu, fp: f, rm: r, coroa: c, pinhao: p });
+    setVel(v);
+    setLastResult({ tipo: "transmissao", dados: { coroa: c, pinhao: p, fp: f, rm: r, rpm: rp, pneu: pneuKey, kmh: +v.toFixed(1) } });
+  }
+
+  function calcCp() {
+    const c = num(cpC), p = num(cpP);
+    if (!c || !p) return toast({ title: "⚠️ Preencha coroa e pinhão", variant: "destructive" });
+    const rel = c / p;
+    setCpRel(rel);
+    setLastResult({ tipo: "cp", dados: { coroa: c, pinhao: p, relacao: +rel.toFixed(3) } });
+  }
+
+  function clear() {
+    if (tab === "vel") { setCoroa(""); setPinhao(""); setFp(""); setMarcha(""); setRm(""); setRpm(""); setPneuKey(""); setPneuMm(""); setVel(null); }
+    else { setCpC(""); setCpP(""); setCpRel(null); }
+    setLastResult(null);
+  }
+
+  // diagnostico velocidade
+  let velTip = "";
+  if (vel != null) {
+    const f3 = num(coroa) / num(pinhao);
+    if (modal === "arrancada") velTip = f3 >= 3.0 ? `Relação C/P ${f3.toFixed(2)} ✅ boa para arrancada — força na largada.` : `Relação ${f3.toFixed(2)} — considere coroa maior ou pinhão menor para arrancada.`;
+    else if (modal === "bololo") velTip = f3 <= 2.75 ? `Relação ${f3.toFixed(2)} ✅ boa para velocidade final.` : `Relação ${f3.toFixed(2)} — diminua coroa ou aumente pinhão para mais velocidade.`;
+    else velTip = `Relação ${f3.toFixed(2)}. Para rua, 2.7–3.1 é o equilíbrio ideal.`;
+  }
+
+  let cpTip = "", cpColor: "primary" | "info" = "primary";
+  if (cpRel != null) {
+    if (cpRel >= 3.0) cpTip = "🏁 ARRANCADA — força máxima na saída";
+    else if (cpRel >= 2.75) cpTip = "🔀 USO MISTO — bom equilíbrio";
+    else { cpTip = "⚡ BOLOLO — velocidade final alta"; cpColor = "info"; }
+  }
+
+  return (
+    <CalcShell title="Transmissão" subtitle="Velocidade e relação coroa/pinhão" onBack={onBack}>
+      <div className="mb-4 flex gap-1.5">
+        <TTab active={tab === "vel"} onClick={() => setTab("vel")}>Velocidade</TTab>
+        <TTab active={tab === "cp"} onClick={() => setTab("cp")}>Relação C/P</TTab>
+      </div>
+
+      {tab === "vel" && (
+        <>
+          <div className="grid grid-cols-2 gap-2.5">
+            <NumberField label="Coroa (dentes)" value={coroa} onChange={(e) => setCoroa(e.target.value)} prefill={motor ? `${motor.co}d` : undefined} placeholder="Ex: 43" min={20} max={70} />
+            <NumberField label="Pinhão (dentes)" value={pinhao} onChange={(e) => setPinhao(e.target.value)} prefill={motor ? `${motor.pi}d` : undefined} placeholder="Ex: 14" min={10} max={25} />
+          </div>
+          <NumberField label="Relação Primária" value={fp} onChange={(e) => setFp(e.target.value)} prefill={motor ? String(motor.fp) : undefined} placeholder="Ex: 2.944" hint="Relação entre motor e embreagem. Cada modelo Honda tem valor fixo — preenchido automaticamente." />
+          <div className="grid grid-cols-2 gap-2.5">
+            <div className="mb-3.5">
+              <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wide text-text-muted">Marcha</label>
+              <select value={marcha} onChange={(e) => onMarcha(e.target.value)} className="w-full appearance-none rounded-lg border-[1.5px] border-border-strong surface-2 px-3 py-2.5 text-[14px] text-foreground focus:border-primary focus:outline-none">
+                <option value="">— Selecione —</option>
+                {marchaOpts.map((k) => <option key={k} value={k}>{k}ª {motor?.cb[k] ? `(${motor.cb[k]})` : ""}</option>)}
+              </select>
+            </div>
+            <NumberField label="Relação da Marcha" value={rm} onChange={(e) => setRm(e.target.value)} placeholder="Ex: 0.961" />
+          </div>
+          <NumberField label={MODAL[modal].etiqueta_rpm} value={rpm} onChange={(e) => setRpm(e.target.value)} placeholder="Ex: 10000" min={500} max={20000} />
+          <div className="mb-3.5">
+            <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wide text-text-muted">Pneu Traseiro</label>
+            <select value={pneuKey} onChange={(e) => setPneuKey(e.target.value)} className="w-full appearance-none rounded-lg border-[1.5px] border-border-strong surface-2 px-3 py-2.5 text-[14px] text-foreground focus:border-primary focus:outline-none">
+              <option value="">— Selecione —</option>
+              {Object.entries(PNEUS).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
+            </select>
+          </div>
+          {pneuKey === "manual" && (
+            <NumberField label="Diâmetro Externo (mm)" value={pneuMm} onChange={(e) => setPneuMm(e.target.value)} placeholder="Ex: 619" hint="Meça com fita métrica ou calcule: aro×25.4 + 2×(largura×perfil%)." />
+          )}
+          <div className="flex flex-col gap-2">
+            <Button onClick={calcVel}><Play className="size-4" /> Calcular Velocidade</Button>
+            <Button onClick={clear} variant="secondary"><Eraser className="size-4" /> Limpar</Button>
+          </div>
+          {vel != null && (
+            <ResultCard
+              title="Velocidade Calculada"
+              gauge={{ pct: clamp01(vel / 180), value: fmt(vel, 1), unit: "km/h" }}
+              meta={[
+                { value: (num(coroa) / num(pinhao)).toFixed(3), label: "Relação C/P" },
+                { value: fmt(vel, 1), label: "km/h", highlight: "primary" },
+                { value: pneuKey === "manual" ? Math.round(num(pneuMm)) : Math.round(PNEUS[pneuKey]?.mm || 0), label: "Ø Pneu mm" },
+              ]}
+              diagnostico={velTip}
+              onSave={() => setSaveOpen(true)}
+            />
+          )}
+        </>
+      )}
+
+      {tab === "cp" && (
+        <>
+          <div className="mb-3 rounded-lg border border-primary/30 bg-primary/10 p-3 text-xs leading-relaxed text-foreground/85">
+            <div className="mb-1 font-display text-[10px] font-bold uppercase tracking-widest text-primary">⚡ Guia rápido</div>
+            <strong>Arrancada:</strong> relação alta (3.0+) = coroa grande + pinhão pequeno<br />
+            <strong>Bololo:</strong> relação baixa (2.5−) = coroa pequena + pinhão grande
+          </div>
+          <div className="grid grid-cols-2 gap-2.5">
+            <NumberField label="Coroa" value={cpC} onChange={(e) => setCpC(e.target.value)} placeholder="Ex: 43" min={20} max={70} />
+            <NumberField label="Pinhão" value={cpP} onChange={(e) => setCpP(e.target.value)} placeholder="Ex: 14" min={10} max={25} />
+          </div>
+          <div className="flex flex-col gap-2">
+            <Button onClick={calcCp}><Play className="size-4" /> Calcular Relação</Button>
+            <Button onClick={clear} variant="secondary"><Eraser className="size-4" /> Limpar</Button>
+          </div>
+          {cpRel != null && (
+            <ResultCard
+              title="Relação Coroa / Pinhão"
+              gauge={{ pct: clamp01(cpRel / 4), value: cpRel.toFixed(3), unit: "C÷P", color: cpColor }}
+              meta={[
+                { value: `${cpC}d`, label: "Coroa" },
+                { value: `${cpP}d`, label: "Pinhão" },
+                { value: cpRel.toFixed(3), label: "Relação", highlight: cpColor },
+              ]}
+              diagnostico={cpTip}
+              onSave={() => setSaveOpen(true)}
+            />
+          )}
+        </>
+      )}
+      <SaveDialog open={saveOpen} onOpenChange={setSaveOpen} />
+    </CalcShell>
+  );
+}
+
+function TTab({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={cn(
+        "flex-1 rounded-lg border px-3 py-2 font-display text-[11px] font-bold uppercase tracking-wide transition-colors",
+        active ? "border-primary bg-primary/10 text-primary" : "border-border-strong surface-2 text-text-dim"
+      )}
+    >
+      {children}
+    </button>
+  );
+}
+
+// ============ CARBURADOR / TBI ============
+export function CarburadorCalc({ onBack }: { onBack: () => void }) {
+  const { motor, modal } = useSetup();
+  const { setLastResult } = useBanco();
+  const { toast } = useToast();
+  const [tipo, setTipo] = useState<"carburador" | "tbi">("carburador");
+  const [cc, setCc] = useState(motor ? String(motor.cc) : "");
+  const [rpm, setRpm] = useState(motor ? String(motor.rpc) : "");
+  const [result, setResult] = useState<number | null>(null);
+  const [saveOpen, setSaveOpen] = useState(false);
+
+  function calc() {
+    const c = num(cc), r = num(rpm);
+    if (!c || !r) return toast({ title: "⚠️ Preencha cilindrada e RPM", variant: "destructive" });
+    const d = diametroVenturiMm(c, r, modal);
+    setResult(d);
+    setLastResult({ tipo: "carburador", dados: { tipo, cilindrada: c, rpm: r, venturi: +d.toFixed(1) } });
+  }
+  function clear() { setCc(""); setRpm(""); setResult(null); setLastResult(null); }
+
+  return (
+    <CalcShell title={tipo === "carburador" ? "Carburador" : "TBI / Injeção"} subtitle="Diâmetro ideal do venturi" onBack={onBack}>
+      <div className="mb-3.5">
+        <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wide text-text-muted">Tipo de Sistema</label>
+        <select value={tipo} onChange={(e) => setTipo(e.target.value as "carburador" | "tbi")} className="w-full appearance-none rounded-lg border-[1.5px] border-border-strong surface-2 px-3 py-2.5 text-[14px] text-foreground focus:border-primary focus:outline-none">
+          <option value="carburador">Carburador</option>
+          <option value="tbi">TBI / Injeção</option>
+        </select>
+      </div>
+      <NumberField label="Cilindrada (cm³)" value={cc} onChange={(e) => setCc(e.target.value)} prefill={motor ? `${motor.cc}cc` : undefined} placeholder="Ex: 162.7" />
+      <NumberField label="RPM de Pico" value={rpm} onChange={(e) => setRpm(e.target.value)} placeholder="Ex: 10000" min={3000} max={20000} hint="RPM onde o motor entrega potência máxima. Em preparações típicas: 8.000–13.000 RPM." />
+      <div className="flex flex-col gap-2">
+        <Button onClick={calc}><Play className="size-4" /> Calcular Venturi</Button>
+        <Button onClick={clear} variant="secondary"><Eraser className="size-4" /> Limpar</Button>
+      </div>
+      {result != null && (
+        <ResultCard
+          title={`Venturi ${tipo === "carburador" ? "Carburador" : "TBI"}`}
+          gauge={{ pct: clamp01(result / 50), value: fmt(result, 1), unit: "mm" }}
+          meta={[
+            { value: cc, label: "cm³" },
+            { value: rpm, label: "RPM" },
+            { value: fmt(result, 1), label: "Ø mm", highlight: "primary" },
+          ]}
+          diagnostico={`Para ${MODAL[modal].label.toLowerCase()}, venturi de ~${result.toFixed(1)}mm é o ideal. Carburador maior dá mais topo, perde resposta em baixa.`}
+          onSave={() => setSaveOpen(true)}
+        />
+      )}
+      <SaveDialog open={saveOpen} onOpenChange={setSaveOpen} />
+    </CalcShell>
+  );
+}
