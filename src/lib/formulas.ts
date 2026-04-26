@@ -109,14 +109,13 @@ export function potenciaEstimadaCv(params: {
   return pwKw / 0.7355;
 }
 
-// ────────── Escape — 4T mono ──────────
-// L_primário (mm) = (V_som × ED) / (RPM × 12)   onde V_som ≈ 1700 fps gases quentes
-// Forma prática brasileira: L (mm) = (850 × 1000 × ED°) / (12 × RPM × 25.4) − offset
-// Usamos: L = (850 × ED) / RPM   com ED em graus de virabrequim (≈ 240-280)
-// Ø (Bell): Ø(mm) = √(cc / (RPM × 0.00353)) × 2.1
+// ────────── Escape — 4T mono (SuperFlow / Bell) ──────────
+// L_polegadas = (850 × ED°) / RPM   →  L_mm = L_pol × 25.4
+// ED ≈ duração efetiva em graus (180° + abertura escape ≈ 250°)
+// Ø_mm (Bell) = 2.1 × √(cc / (RPM × 0.00353))
 export function escape(cilindradaCc: number, rpmPico: number, edDeg = 250) {
-  // Comprimento do primário (4T mono) — fórmula racing prática
-  const lIdeal = (850 * edDeg * 1000) / (rpmPico * 25.4 * 12);
+  const lPolegadas = (850 * edDeg) / rpmPico;
+  const lIdeal = lPolegadas * 25.4;
   const dia = 2.1 * Math.sqrt(cilindradaCc / (rpmPico * 0.00353));
   return {
     diaMm: dia,

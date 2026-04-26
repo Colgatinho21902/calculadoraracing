@@ -97,10 +97,10 @@ describe("Peso/potência", () => {
 });
 
 describe("Comando", () => {
-  it("AOA20 AFA50 AOE50 AFE20 → overlap=40, LSA≈110", () => {
+  it("AOA20 AFA50 AOE50 AFE20 → overlap=40, LSA=105°", () => {
     const r = comando(20, 50, 50, 20);
     expect(r.overlap).toBe(40);
-    expect(r.lsa).toBeCloseTo(110, 0);
+    expect(r.lsa).toBeCloseTo(105, 0);
   });
 });
 
