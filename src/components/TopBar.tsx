@@ -7,7 +7,7 @@ export function TopBar() {
   return (
     <header className="sticky top-0 z-20 flex h-[var(--topbar-h)] flex-shrink-0 items-center justify-between bg-background/80 px-5 backdrop-blur-xl">
       <div className="flex items-center gap-3">
-        <div className="flex size-10 items-center justify-center rounded-2xl bg-primary p-2 shadow-soft">
+        <div className="flex size-10 items-center justify-center">
           <img
             src={logo}
             alt="Calculadora Racing"
