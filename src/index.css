@@ -1,105 +1,191 @@
+@import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-/* Definition of the design system. All colors, gradients, fonts, etc should be defined here. 
-All colors MUST be HSL.
-*/
+/* =========================================================
+   CALCULADORA RACING — DESIGN SYSTEM
+   Paleta racing: verde-lima sobre verde-escuro profundo.
+   Todas as cores em HSL. Use tokens semânticos sempre.
+   ========================================================= */
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
+    /* superfícies */
+    --background: 140 25% 6%;
+    --bg-elev-1:  138 22% 9%;
+    --bg-elev-2:  135 18% 12%;
+    --bg-elev-3:  132 16% 16%;
 
-    --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
+    /* bordas */
+    --border:     135 20% 15%;
+    --border-strong: 135 18% 20%;
+    --input:      135 18% 20%;
+    --ring:       75 70% 52%;
 
-    --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
+    /* texto */
+    --foreground: 100 15% 90%;
+    --text-muted: 110 15% 60%;
+    --text-dim:   125 17% 37%;
 
-    --primary: 222.2 47.4% 11.2%;
-    --primary-foreground: 210 40% 98%;
+    /* primária (verde racing) */
+    --primary:           75 70% 52%;
+    --primary-foreground: 100 90% 5%;
+    --primary-glow:      80 75% 60%;
+    --primary-dim:       75 70% 52%;
 
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
+    /* aliases shadcn */
+    --card:              138 22% 9%;
+    --card-foreground:   100 15% 90%;
+    --popover:           135 18% 12%;
+    --popover-foreground: 100 15% 90%;
+    --secondary:         135 18% 16%;
+    --secondary-foreground: 100 15% 90%;
+    --muted:             135 18% 14%;
+    --muted-foreground:  110 15% 60%;
+    --accent:            75 70% 52%;
+    --accent-foreground: 100 90% 5%;
+    --destructive:       4 78% 56%;
+    --destructive-foreground: 0 0% 98%;
+    --warning:           32 88% 56%;
+    --warning-foreground: 100 90% 5%;
+    --info:              210 90% 70%;
 
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
+    /* gradientes & sombras */
+    --gradient-primary: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--primary-glow)));
+    --gradient-surface: linear-gradient(180deg, hsl(var(--bg-elev-1)), hsl(var(--background)));
+    --gradient-result:  linear-gradient(160deg, hsl(var(--bg-elev-1)), hsl(var(--bg-elev-2)));
+    --shadow-glow:      0 0 24px -4px hsl(var(--primary) / 0.45);
+    --shadow-card:      0 8px 24px -12px hsl(140 50% 2% / 0.6);
+    --shadow-pop:       0 12px 32px -12px hsl(140 50% 2% / 0.8);
 
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
+    /* animação */
+    --motion-fast:   150ms cubic-bezier(0.4, 0, 0.2, 1);
+    --motion-base:   220ms cubic-bezier(0.4, 0, 0.2, 1);
+    --motion-bounce: 320ms cubic-bezier(0.34, 1.56, 0.64, 1);
 
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
+    /* tipografia */
+    --font-display: 'Rajdhani', sans-serif;
+    --font-body:    'Barlow', sans-serif;
 
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 222.2 84% 4.9%;
+    --radius: 0.625rem;
 
-    --radius: 0.5rem;
+    /* layout */
+    --topbar-h: 56px;
+    --navbar-h: 64px;
+    --app-max-w: 480px;
 
-    --sidebar-background: 0 0% 98%;
-
-    --sidebar-foreground: 240 5.3% 26.1%;
-
-    --sidebar-primary: 240 5.9% 10%;
-
-    --sidebar-primary-foreground: 0 0% 98%;
-
-    --sidebar-accent: 240 4.8% 95.9%;
-
-    --sidebar-accent-foreground: 240 5.9% 10%;
-
-    --sidebar-border: 220 13% 91%;
-
-    --sidebar-ring: 217.2 91.2% 59.8%;
+    /* sidebar (shadcn) — não usado, mas mantém compat */
+    --sidebar-background: 138 22% 9%;
+    --sidebar-foreground: 100 15% 90%;
+    --sidebar-primary: 75 70% 52%;
+    --sidebar-primary-foreground: 100 90% 5%;
+    --sidebar-accent: 135 18% 16%;
+    --sidebar-accent-foreground: 100 15% 90%;
+    --sidebar-border: 135 20% 15%;
+    --sidebar-ring: 75 70% 52%;
   }
 
+  /* App é dark-only. Mantemos .dark com os mesmos valores
+     para não quebrar componentes shadcn que dependem dela. */
   .dark {
-    --background: 222.2 84% 4.9%;
-    --foreground: 210 40% 98%;
-
-    --card: 222.2 84% 4.9%;
-    --card-foreground: 210 40% 98%;
-
-    --popover: 222.2 84% 4.9%;
-    --popover-foreground: 210 40% 98%;
-
-    --primary: 210 40% 98%;
-    --primary-foreground: 222.2 47.4% 11.2%;
-
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 210 40% 98%;
-
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
-
-    --accent: 217.2 32.6% 17.5%;
-    --accent-foreground: 210 40% 98%;
-
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
-
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 212.7 26.8% 83.9%;
-    --sidebar-background: 240 5.9% 10%;
-    --sidebar-foreground: 240 4.8% 95.9%;
-    --sidebar-primary: 224.3 76.3% 48%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 240 3.7% 15.9%;
-    --sidebar-accent-foreground: 240 4.8% 95.9%;
-    --sidebar-border: 240 3.7% 15.9%;
-    --sidebar-ring: 217.2 91.2% 59.8%;
+    --background: 140 25% 6%;
+    --foreground: 100 15% 90%;
+    --card: 138 22% 9%;
+    --card-foreground: 100 15% 90%;
+    --popover: 135 18% 12%;
+    --popover-foreground: 100 15% 90%;
+    --primary: 75 70% 52%;
+    --primary-foreground: 100 90% 5%;
+    --secondary: 135 18% 16%;
+    --secondary-foreground: 100 15% 90%;
+    --muted: 135 18% 14%;
+    --muted-foreground: 110 15% 60%;
+    --accent: 75 70% 52%;
+    --accent-foreground: 100 90% 5%;
+    --destructive: 4 78% 56%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 135 20% 15%;
+    --input: 135 18% 20%;
+    --ring: 75 70% 52%;
   }
 }
 
 @layer base {
-  * {
-    @apply border-border;
+  * { @apply border-border; }
+
+  html, body, #root {
+    height: 100%;
   }
 
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground antialiased;
+    font-family: var(--font-body);
+    font-size: 15px;
+    overscroll-behavior-y: none;
+    -webkit-tap-highlight-color: transparent;
   }
+
+  /* tipografia display */
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+    letter-spacing: 0.02em;
+  }
+
+  /* scrollbar fina */
+  ::-webkit-scrollbar { width: 4px; height: 4px; }
+  ::-webkit-scrollbar-track { background: hsl(var(--background)); }
+  ::-webkit-scrollbar-thumb {
+    background: hsl(var(--border-strong));
+    border-radius: 4px;
+  }
+
+  /* esconder spinners de number inputs */
+  input[type="number"]::-webkit-outer-spin-button,
+  input[type="number"]::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  input[type="number"] { -moz-appearance: textfield; }
+}
+
+@layer utilities {
+  .font-display { font-family: var(--font-display); }
+  .font-body { font-family: var(--font-body); }
+
+  .text-dim { color: hsl(var(--text-dim)); }
+  .text-muted-fg { color: hsl(var(--text-muted)); }
+
+  .surface-1 { background: hsl(var(--bg-elev-1)); }
+  .surface-2 { background: hsl(var(--bg-elev-2)); }
+  .surface-3 { background: hsl(var(--bg-elev-3)); }
+
+  .gradient-primary { background: var(--gradient-primary); }
+  .gradient-surface { background: var(--gradient-surface); }
+  .gradient-result  { background: var(--gradient-result); }
+
+  .shadow-glow { box-shadow: var(--shadow-glow); }
+  .shadow-card { box-shadow: var(--shadow-card); }
+
+  .safe-bottom { padding-bottom: env(safe-area-inset-bottom, 0px); }
+
+  .scrollbar-none::-webkit-scrollbar { display: none; }
+  .scrollbar-none { -ms-overflow-style: none; scrollbar-width: none; }
+
+  .animate-fade-up {
+    animation: fade-up 0.32s cubic-bezier(0.4, 0, 0.2, 1) both;
+  }
+  .animate-pop {
+    animation: pop 0.32s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  }
+}
+
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes pop {
+  from { opacity: 0; transform: scale(0.94); }
+  to   { opacity: 1; transform: scale(1); }
 }
