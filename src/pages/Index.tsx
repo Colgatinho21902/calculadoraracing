@@ -15,6 +15,7 @@ import { ComandoCalc, SquishCalc, AfrCalc, AvancoCalc } from "@/components/calcs
 import { BancoPage } from "@/components/BancoPage";
 import { GraficosPage } from "@/components/GraficosPage";
 import { ComparadorPage } from "@/components/ComparadorPage";
+import { ExpirationBanner } from "@/components/ExpirationBanner";
 
 const CALC_MAP: Record<CalcId, React.ComponentType<{ onBack: () => void }>> = {
   cilindrada: CilindradaCalc,
@@ -76,6 +77,7 @@ function IndexInner() {
   return (
     <div className="mx-auto flex h-dvh max-w-[var(--app-max-w)] flex-col overflow-hidden bg-background">
       <TopBar />
+      <ExpirationBanner />
       {tab === "calc" && !calc && (
         <>
           {searchOpen ? (
