@@ -7,6 +7,7 @@ import { ResultCard } from "@/components/ResultCard";
 import { SaveDialog } from "@/components/SaveDialog";
 import { useSetup } from "@/hooks/useSetup";
 import { useBanco } from "@/hooks/useBanco";
+import { useChain } from "@/hooks/useChain";
 import { useToast } from "@/hooks/use-toast";
 import { diametroDutoMm, valvulasIdeais, bicosVazaoCcMin, fmt, clamp01 } from "@/lib/formulas";
 import { FUEL } from "@/lib/data/honda";
@@ -17,6 +18,7 @@ const num = (v: string) => parseFloat(v.replace(",", "."));
 export function DutosCalc({ onBack }: { onBack: () => void }) {
   const { motor } = useSetup();
   const { setLastResult } = useBanco();
+  const { publishMany } = useChain();
   const { toast } = useToast();
   const [vAdm, setVAdm] = useState("");
   const [r, setR] = useState<number | null>(null);
@@ -28,6 +30,7 @@ export function DutosCalc({ onBack }: { onBack: () => void }) {
     const d = diametroDutoMm(v);
     setR(d);
     setLastResult({ tipo: "dutos", dados: { valvula: v, duto: +d.toFixed(1) } });
+    publishMany("Dutos", { valv_adm_mm: v });
   }
   function clear() { setVAdm(""); setR(null); setLastResult(null); }
 
@@ -36,7 +39,7 @@ export function DutosCalc({ onBack }: { onBack: () => void }) {
 
   return (
     <CalcShell title="Dutos de Admissão" subtitle="Diâmetro recomendado" onBack={onBack}>
-      <NumberField label="Diâmetro da Válvula de Admissão (mm)" value={vAdm} onChange={(e) => setVAdm(e.target.value)} prefill={sugValv ? `~${sugValv}mm` : undefined} placeholder="Ex: 28.5" hint="Diâmetro da cabeça da válvula de admissão. Use a calculadora de Válvulas para descobrir o ideal." />
+      <NumberField chainKey="valv_adm_mm" onChainApply={setVAdm} label="Diâmetro da Válvula de Admissão (mm)" value={vAdm} onChange={(e) => setVAdm(e.target.value)} prefill={sugValv ? `~${sugValv}mm` : undefined} placeholder="Ex: 28.5" hint="Diâmetro da cabeça da válvula de admissão. Use a calculadora de Válvulas para descobrir o ideal." />
       <div className="flex flex-col gap-2">
         <Button onClick={calc}><Play className="size-4" /> Calcular Duto</Button>
         <Button onClick={clear} variant="secondary"><Eraser className="size-4" /> Limpar</Button>
@@ -63,6 +66,7 @@ export function DutosCalc({ onBack }: { onBack: () => void }) {
 export function ValvulasCalc({ onBack }: { onBack: () => void }) {
   const { motor, mode } = useSetup();
   const { setLastResult } = useBanco();
+  const { publishMany } = useChain();
   const { toast } = useToast();
   const [d, setD] = useState(motor ? String(motor.d) : "");
   const [perfil, setPerfil] = useState<"rua" | "comp">("rua");
@@ -75,12 +79,13 @@ export function ValvulasCalc({ onBack }: { onBack: () => void }) {
     const v = valvulasIdeais(dv, perfil, motor?.v ?? 2);
     setR(v);
     setLastResult({ tipo: "valvulas", dados: { cilindro: dv, perfil, valv: motor?.v ?? 2, adm: +v.adm.toFixed(1), esc: +v.esc.toFixed(1) } });
+    publishMany("Válvulas", { diametro_pistao_mm: dv, valv_adm_mm: +v.adm.toFixed(1) });
   }
   function clear() { setD(""); setR(null); setLastResult(null); }
 
   return (
     <CalcShell title="Válvulas" subtitle="Diâmetro ideal admissão e escape" onBack={onBack}>
-      <NumberField label="Diâmetro do Cilindro (mm)" value={d} onChange={(e) => setD(e.target.value)} prefill={motor ? `${motor.d}mm` : undefined} placeholder="Ex: 57.3" />
+      <NumberField chainKey="diametro_pistao_mm" onChainApply={setD} label="Diâmetro do Cilindro (mm)" value={d} onChange={(e) => setD(e.target.value)} prefill={motor ? `${motor.d}mm` : undefined} placeholder="Ex: 57.3" />
       {mode === "pro" && (
         <div className="mb-3.5">
           <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wide text-text-muted">Perfil de Uso</label>
@@ -116,6 +121,7 @@ export function ValvulasCalc({ onBack }: { onBack: () => void }) {
 export function BicosCalc({ onBack }: { onBack: () => void }) {
   const { motor, fuel } = useSetup();
   const { setLastResult } = useBanco();
+  const { publishMany } = useChain();
   const { toast } = useToast();
   const [cv, setCv] = useState(motor ? String(motor.cv) : "");
   const [nBicos, setNBicos] = useState("1");
@@ -130,12 +136,13 @@ export function BicosCalc({ onBack }: { onBack: () => void }) {
     const v = bicosVazaoCcMin(p, fuel, n, du, pr);
     setR(v);
     setLastResult({ tipo: "bicos", dados: { cv: p, fuel, n, duty: +duty, pressao: pr, vazao: +v.toFixed(1) } });
+    publishMany("Bicos", { potencia_cv: p });
   }
   function clear() { setCv(""); setNBicos("1"); setDuty("85"); setPressao("3"); setR(null); setLastResult(null); }
 
   return (
     <CalcShell title="Bicos Injetores" subtitle="Vazão necessária por bico" onBack={onBack}>
-      <NumberField label="Potência (CV)" value={cv} onChange={(e) => setCv(e.target.value)} prefill={motor ? `${motor.cv}cv` : undefined} placeholder="Ex: 25" hint="Use a potência alvo (não a original). Use a calculadora de Potência Estimada." />
+      <NumberField chainKey="potencia_cv" onChainApply={setCv} label="Potência (CV)" value={cv} onChange={(e) => setCv(e.target.value)} prefill={motor ? `${motor.cv}cv` : undefined} placeholder="Ex: 25" hint="Use a potência alvo (não a original). Use a calculadora de Potência Estimada." />
       <NumberField advanced label="Número de Bicos" value={nBicos} onChange={(e) => setNBicos(e.target.value)} placeholder="1" min={1} max={4} />
       <NumberField advanced label="Duty Cycle Máximo (%)" value={duty} onChange={(e) => setDuty(e.target.value)} placeholder="85" min={50} max={95} hint="Tempo máximo de abertura do bico. 80–85% é seguro; acima de 90% sobreaquece." />
       <NumberField advanced label="Pressão da Linha (bar)" value={pressao} onChange={(e) => setPressao(e.target.value)} placeholder="3" min={2} max={6} hint="Pressão de combustível. PGM-FI Honda usa 3 bar; alguns kits racing usam 4 bar (eleva vazão ~15%)." />
