@@ -1,3 +1,4 @@
+import { forwardRef } from "react";
 import { FUEL, HONDA, MODAL, MODELOS_HONDA, MODELOS_YAMAHA, type FuelKey, type ModalKey } from "@/lib/data/honda";
 import { useSetup } from "@/hooks/useSetup";
 import { cn } from "@/lib/utils";
@@ -147,11 +148,12 @@ function SpecChip({ children }: { children: React.ReactNode }) {
   );
 }
 
-function ModelItem({ k }: { k: string }) {
+const ModelItem = forwardRef<HTMLDivElement, { k: string }>(({ k }, ref) => {
   const m = HONDA[k];
   const arrefLabel = m.arref === "ar" ? "Ar" : m.arref === "agua" ? "Água" : "Óleo";
   return (
     <SelectItem
+      ref={ref}
       value={k}
       className="rounded-xl px-3 py-2.5 text-xs focus:bg-bg-elev-2 data-[state=checked]:bg-primary/10"
     >
@@ -170,6 +172,7 @@ function ModelItem({ k }: { k: string }) {
       </div>
     </SelectItem>
   );
-}
+});
+ModelItem.displayName = "ModelItem";
 
 export { HONDA };
