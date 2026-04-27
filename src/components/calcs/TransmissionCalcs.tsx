@@ -7,6 +7,7 @@ import { ResultCard } from "@/components/ResultCard";
 import { SaveDialog } from "@/components/SaveDialog";
 import { useSetup } from "@/hooks/useSetup";
 import { useBanco } from "@/hooks/useBanco";
+import { useChain } from "@/hooks/useChain";
 import { PNEUS, MODAL } from "@/lib/data/honda";
 import { velocidadeKmh, diametroVenturiMm, fmt, clamp01 } from "@/lib/formulas";
 import { useToast } from "@/hooks/use-toast";
@@ -18,6 +19,7 @@ const num = (v: string) => parseFloat(v.replace(",", "."));
 export function TransmissaoCalc({ onBack }: { onBack: () => void }) {
   const { motor, modal } = useSetup();
   const { setLastResult } = useBanco();
+  const { publishMany } = useChain();
   const { toast } = useToast();
   const [tab, setTab] = useState<"vel" | "cp">("vel");
 
@@ -71,6 +73,7 @@ export function TransmissaoCalc({ onBack }: { onBack: () => void }) {
     const v = velocidadeKmh({ rpm: rp, diaPneuMm: dPneu, fp: f, rm: r, coroa: c, pinhao: p });
     setVel(v);
     setLastResult({ tipo: "transmissao", dados: { coroa: c, pinhao: p, fp: f, rm: r, rpm: rp, pneu: pneuKey, kmh: +v.toFixed(1) } });
+    publishMany("Transmissão", { rpm_pico: rp });
   }
 
   function calcCp() {
@@ -127,7 +130,7 @@ export function TransmissaoCalc({ onBack }: { onBack: () => void }) {
             </div>
             <NumberField label="Relação da Marcha" value={rm} onChange={(e) => setRm(e.target.value)} placeholder="Ex: 0.961" />
           </div>
-          <NumberField label={MODAL[modal].etiqueta_rpm} value={rpm} onChange={(e) => setRpm(e.target.value)} placeholder="Ex: 10000" min={500} max={20000} />
+          <NumberField chainKey="rpm_pico" onChainApply={setRpm} label={MODAL[modal].etiqueta_rpm} value={rpm} onChange={(e) => setRpm(e.target.value)} placeholder="Ex: 10000" min={500} max={20000} />
           <div className="mb-3.5">
             <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wide text-text-muted">Pneu Traseiro</label>
             <select value={pneuKey} onChange={(e) => setPneuKey(e.target.value)} className="w-full appearance-none rounded-lg border-[1.5px] border-border-strong surface-2 px-3 py-2.5 text-[14px] text-foreground focus:border-primary focus:outline-none">
@@ -212,6 +215,7 @@ function TTab({ active, onClick, children }: { active: boolean; onClick: () => v
 export function CarburadorCalc({ onBack }: { onBack: () => void }) {
   const { motor, modal, mode } = useSetup();
   const { setLastResult } = useBanco();
+  const { publishMany } = useChain();
   const { toast } = useToast();
   const [tipo, setTipo] = useState<"carburador" | "tbi">("carburador");
   const [cc, setCc] = useState(motor ? String(motor.cc) : "");
@@ -225,6 +229,7 @@ export function CarburadorCalc({ onBack }: { onBack: () => void }) {
     const d = diametroVenturiMm(c, r, modal);
     setResult(d);
     setLastResult({ tipo: "carburador", dados: { tipo, cilindrada: c, rpm: r, venturi: +d.toFixed(1) } });
+    publishMany("Carburador", { cilindrada_cc: c, rpm_pico: r });
   }
   function clear() { setCc(""); setRpm(""); setResult(null); setLastResult(null); }
 
@@ -239,8 +244,8 @@ export function CarburadorCalc({ onBack }: { onBack: () => void }) {
           </select>
         </div>
       )}
-      <NumberField label="Cilindrada (cm³)" value={cc} onChange={(e) => setCc(e.target.value)} prefill={motor ? `${motor.cc}cc` : undefined} placeholder="Ex: 162.7" />
-      <NumberField label="RPM de Pico" value={rpm} onChange={(e) => setRpm(e.target.value)} placeholder="Ex: 10000" min={3000} max={20000} hint="RPM onde o motor entrega potência máxima. Em preparações típicas: 8.000–13.000 RPM." />
+      <NumberField chainKey="cilindrada_cc" onChainApply={setCc} label="Cilindrada (cm³)" value={cc} onChange={(e) => setCc(e.target.value)} prefill={motor ? `${motor.cc}cc` : undefined} placeholder="Ex: 162.7" />
+      <NumberField chainKey="rpm_pico" onChainApply={setRpm} label="RPM de Pico" value={rpm} onChange={(e) => setRpm(e.target.value)} placeholder="Ex: 10000" min={3000} max={20000} hint="RPM onde o motor entrega potência máxima. Em preparações típicas: 8.000–13.000 RPM." />
       <div className="flex flex-col gap-2">
         <Button onClick={calc}><Play className="size-4" /> Calcular Venturi</Button>
         <Button onClick={clear} variant="secondary"><Eraser className="size-4" /> Limpar</Button>

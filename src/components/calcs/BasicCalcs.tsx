@@ -5,6 +5,7 @@ import { NumberField } from "@/components/NumberField";
 import { ResultCard } from "@/components/ResultCard";
 import { useSetup } from "@/hooks/useSetup";
 import { useBanco } from "@/hooks/useBanco";
+import { useChain } from "@/hooks/useChain";
 import { cilindrada, taxaCompressao, vmp, relacaoRL, fmt, pctChange, clamp01 } from "@/lib/formulas";
 import { tcMaxima, FUEL } from "@/lib/data/honda";
 import { Eraser, Play } from "lucide-react";
@@ -18,6 +19,7 @@ const num = (v: string) => parseFloat(v.replace(",", "."));
 export function CilindradaCalc({ onBack }: { onBack: () => void }) {
   const { motor } = useSetup();
   const { setLastResult } = useBanco();
+  const { publishMany } = useChain();
   const { toast } = useToast();
   const [d, setD] = useState(motor ? String(motor.d) : "");
   const [c, setC] = useState(motor ? String(motor.c) : "");
@@ -33,6 +35,7 @@ export function CilindradaCalc({ onBack }: { onBack: () => void }) {
     const orig = motor?.cc ?? null;
     setResult({ cc, orig });
     setLastResult({ tipo: "cilindrada", dados: { diametro: dv, curso: cv, cilindros: nv, resultado: cc } });
+    publishMany("Cilindrada", { cilindrada_cc: cc, diametro_pistao_mm: dv, curso_mm: cv });
   }
 
   function clear() { setD(""); setC(""); setN("1"); setResult(null); setLastResult(null); }
@@ -49,8 +52,8 @@ export function CilindradaCalc({ onBack }: { onBack: () => void }) {
 
   return (
     <CalcShell title="Cilindrada" subtitle="Volume total do motor" onBack={onBack}>
-      <NumberField label="Diâmetro do Pistão (mm)" value={d} onChange={(e) => setD(e.target.value)} prefill={motor ? `${motor.d}mm` : undefined} placeholder={motor ? String(motor.d) : "Ex: 57.3"} hint="O diâmetro é a abertura do cilindro — como medir a boca do copo. O pistão precisa caber com folga mínima." />
-      <NumberField label="Curso do Pistão (mm)" value={c} onChange={(e) => setC(e.target.value)} prefill={motor ? `${motor.c}mm` : undefined} placeholder={motor ? String(motor.c) : "Ex: 63.1"} hint="O curso é a distância que o pistão sobe e desce — como o braço de uma bomba d'água." />
+      <NumberField chainKey="diametro_pistao_mm" onChainApply={setD} label="Diâmetro do Pistão (mm)" value={d} onChange={(e) => setD(e.target.value)} prefill={motor ? `${motor.d}mm` : undefined} placeholder={motor ? String(motor.d) : "Ex: 57.3"} hint="O diâmetro é a abertura do cilindro — como medir a boca do copo. O pistão precisa caber com folga mínima." />
+      <NumberField chainKey="curso_mm" onChainApply={setC} label="Curso do Pistão (mm)" value={c} onChange={(e) => setC(e.target.value)} prefill={motor ? `${motor.c}mm` : undefined} placeholder={motor ? String(motor.c) : "Ex: 63.1"} hint="O curso é a distância que o pistão sobe e desce — como o braço de uma bomba d'água." />
       <NumberField advanced label="Número de Cilindros" value={n} onChange={(e) => setN(e.target.value)} min={1} max={4} placeholder="1" hint="Moto de 1 cilindro = 1. Esta calculadora é otimizada para motos monocilíndricas." />
       <div className="flex flex-col gap-2">
         <Button onClick={calc} className="w-full"><Play className="size-4" /> Calcular</Button>
@@ -83,6 +86,7 @@ export function CilindradaCalc({ onBack }: { onBack: () => void }) {
 export function TaxaCalc({ onBack }: { onBack: () => void }) {
   const { motor, fuel, modal } = useSetup();
   const { setLastResult } = useBanco();
+  const { publishMany } = useChain();
   const { toast } = useToast();
   const cilUnit = motor ? motor.cc / motor.v : 0; // proxy não exato; recalc abaixo
   const [vCil, setVCil] = useState(motor ? String(Math.round(motor.cc)) : "");
@@ -96,6 +100,7 @@ export function TaxaCalc({ onBack }: { onBack: () => void }) {
     const tc = taxaCompressao(u, c);
     setResult({ tc });
     setLastResult({ tipo: "taxa", dados: { cilindrada: u, camara: c, taxa: +tc.toFixed(2) } });
+    publishMany("Taxa", { taxa_compressao: +tc.toFixed(2), cilindrada_cc: u });
   }
   function clear() { setVCil(""); setVCam(""); setResult(null); setLastResult(null); }
 
@@ -116,7 +121,7 @@ export function TaxaCalc({ onBack }: { onBack: () => void }) {
 
   return (
     <CalcShell title="Taxa de Compressão" subtitle="Razão volume total / câmara" onBack={onBack}>
-      <NumberField label="Cilindrada Unitária (cm³)" value={vCil} onChange={(e) => setVCil(e.target.value)} prefill={motor ? `${motor.cc}cc` : undefined} placeholder="Ex: 162.7" hint="Volume varrido pelo pistão em uma subida (deslocamento do cilindro)." />
+      <NumberField chainKey="cilindrada_cc" onChainApply={setVCil} label="Cilindrada Unitária (cm³)" value={vCil} onChange={(e) => setVCil(e.target.value)} prefill={motor ? `${motor.cc}cc` : undefined} placeholder="Ex: 162.7" hint="Volume varrido pelo pistão em uma subida (deslocamento do cilindro)." />
       <NumberField label="Volume da Câmara (cm³)" value={vCam} onChange={(e) => setVCam(e.target.value)} placeholder="Ex: 18.0" hint="Espaço acima do pistão no PMS (incluindo junta, assento de válvula). Medido com bureta ou líquido calibrado." />
       <div className="flex flex-col gap-2">
         <Button onClick={calc}><Play className="size-4" /> Calcular Taxa</Button>
@@ -145,6 +150,7 @@ export function TaxaCalc({ onBack }: { onBack: () => void }) {
 export function VmpCalc({ onBack }: { onBack: () => void }) {
   const { motor } = useSetup();
   const { setLastResult } = useBanco();
+  const { publishMany } = useChain();
   const { toast } = useToast();
   const [c, setC] = useState(motor ? String(motor.c) : "");
   const [rpm, setRpm] = useState(motor ? String(motor.rpc) : "");
@@ -157,6 +163,7 @@ export function VmpCalc({ onBack }: { onBack: () => void }) {
     const v = vmp(cv, r);
     setResult({ v });
     setLastResult({ tipo: "vmp", dados: { curso: cv, rpm: r, vmp: +v.toFixed(2) } });
+    publishMany("VMP", { curso_mm: cv, rpm_pico: r });
   }
   function clear() { setC(""); setRpm(""); setResult(null); setLastResult(null); }
 
@@ -171,8 +178,8 @@ export function VmpCalc({ onBack }: { onBack: () => void }) {
 
   return (
     <CalcShell title="VMP" subtitle="Velocidade Média do Pistão" onBack={onBack}>
-      <NumberField label="Curso do Pistão (mm)" value={c} onChange={(e) => setC(e.target.value)} prefill={motor ? `${motor.c}mm` : undefined} placeholder="Ex: 63.1" />
-      <NumberField label="RPM" value={rpm} onChange={(e) => setRpm(e.target.value)} prefill={motor ? `${motor.rpc} rpm` : undefined} placeholder="Ex: 9000" hint="Use o RPM máximo de uso. Quanto maior, maior o estresse mecânico." />
+      <NumberField chainKey="curso_mm" onChainApply={setC} label="Curso do Pistão (mm)" value={c} onChange={(e) => setC(e.target.value)} prefill={motor ? `${motor.c}mm` : undefined} placeholder="Ex: 63.1" />
+      <NumberField chainKey="rpm_pico" onChainApply={setRpm} label="RPM" value={rpm} onChange={(e) => setRpm(e.target.value)} prefill={motor ? `${motor.rpc} rpm` : undefined} placeholder="Ex: 9000" hint="Use o RPM máximo de uso. Quanto maior, maior o estresse mecânico." />
       <div className="flex flex-col gap-2">
         <Button onClick={calc}><Play className="size-4" /> Calcular VMP</Button>
         <Button onClick={clear} variant="secondary"><Eraser className="size-4" /> Limpar</Button>
@@ -200,6 +207,7 @@ export function VmpCalc({ onBack }: { onBack: () => void }) {
 export function RlCalc({ onBack }: { onBack: () => void }) {
   const { motor } = useSetup();
   const { setLastResult } = useBanco();
+  const { publishMany } = useChain();
   const { toast } = useToast();
   const [c, setC] = useState(motor ? String(motor.c) : "");
   const [b, setB] = useState(motor ? String(motor.b) : "");
@@ -212,6 +220,7 @@ export function RlCalc({ onBack }: { onBack: () => void }) {
     const rl = relacaoRL(cv, bv);
     setResult({ rl });
     setLastResult({ tipo: "rl", dados: { curso: cv, biela: bv, rl: +rl.toFixed(3) } });
+    publishMany("R/L", { curso_mm: cv, biela_mm: bv });
   }
   function clear() { setC(""); setB(""); setResult(null); setLastResult(null); }
 
@@ -225,8 +234,8 @@ export function RlCalc({ onBack }: { onBack: () => void }) {
 
   return (
     <CalcShell title="R/L da Biela" subtitle="Relação raio manivela ÷ biela" onBack={onBack}>
-      <NumberField label="Curso (mm)" value={c} onChange={(e) => setC(e.target.value)} prefill={motor ? `${motor.c}mm` : undefined} placeholder="Ex: 63.1" />
-      <NumberField label="Comprimento da Biela (mm)" value={b} onChange={(e) => setB(e.target.value)} prefill={motor ? `${motor.b}mm` : undefined} placeholder="Ex: 104.5" hint="Distância entre centros do olho maior (virabrequim) e olho menor (pistão) da biela." />
+      <NumberField chainKey="curso_mm" onChainApply={setC} label="Curso (mm)" value={c} onChange={(e) => setC(e.target.value)} prefill={motor ? `${motor.c}mm` : undefined} placeholder="Ex: 63.1" />
+      <NumberField chainKey="biela_mm" onChainApply={setB} label="Comprimento da Biela (mm)" value={b} onChange={(e) => setB(e.target.value)} prefill={motor ? `${motor.b}mm` : undefined} placeholder="Ex: 104.5" hint="Distância entre centros do olho maior (virabrequim) e olho menor (pistão) da biela." />
       <div className="flex flex-col gap-2">
         <Button onClick={calc}><Play className="size-4" /> Calcular R/L</Button>
         <Button onClick={clear} variant="secondary"><Eraser className="size-4" /> Limpar</Button>

@@ -7,6 +7,7 @@ import { ResultCard } from "@/components/ResultCard";
 import { SaveDialog } from "@/components/SaveDialog";
 import { useSetup } from "@/hooks/useSetup";
 import { useBanco } from "@/hooks/useBanco";
+import { useChain } from "@/hooks/useChain";
 import { useToast } from "@/hooks/use-toast";
 import { comando, squishStatus, afrAlvo, avancoIgnicao, fmt, clamp01 } from "@/lib/formulas";
 import { FUEL, MODAL } from "@/lib/data/honda";
@@ -72,6 +73,7 @@ export function ComandoCalc({ onBack }: { onBack: () => void }) {
 export function SquishCalc({ onBack }: { onBack: () => void }) {
   const { motor } = useSetup();
   const { setLastResult } = useBanco();
+  const { publishMany } = useChain();
   const { toast } = useToast();
   const [folga, setFolga] = useState("");
   const [taxa, setTaxa] = useState(motor ? String(motor.tc) : "");
@@ -84,6 +86,7 @@ export function SquishCalc({ onBack }: { onBack: () => void }) {
     const res = squishStatus(f, t);
     setR({ ...res, folga: f });
     setLastResult({ tipo: "squish", dados: { folga: f, taxa: t, status: res.status } });
+    publishMany("Squish", { taxa_compressao: t });
   }
   function clear() { setFolga(""); setTaxa(motor ? String(motor.tc) : ""); setR(null); setLastResult(null); }
 
@@ -93,7 +96,7 @@ export function SquishCalc({ onBack }: { onBack: () => void }) {
   return (
     <CalcShell title="Squish" subtitle="Folga pistão ↔ cabeçote" onBack={onBack}>
       <NumberField label="Folga Squish (mm)" value={folga} onChange={(e) => setFolga(e.target.value)} placeholder="Ex: 0.8" hint="Distância pistão (no PMS) até a área plana do cabeçote. Medida com fio de solda esmagado." />
-      <NumberField label="Taxa de Compressão" value={taxa} onChange={(e) => setTaxa(e.target.value)} prefill={motor ? `${motor.tc}:1` : undefined} placeholder="Ex: 12.5" />
+      <NumberField chainKey="taxa_compressao" onChainApply={setTaxa} label="Taxa de Compressão" value={taxa} onChange={(e) => setTaxa(e.target.value)} prefill={motor ? `${motor.tc}:1` : undefined} placeholder="Ex: 12.5" />
       <div className="flex flex-col gap-2">
         <Button onClick={calc}><Play className="size-4" /> Verificar Squish</Button>
         <Button onClick={clear} variant="secondary"><Eraser className="size-4" /> Limpar</Button>
@@ -157,6 +160,7 @@ export function AfrCalc({ onBack }: { onBack: () => void }) {
 export function AvancoCalc({ onBack }: { onBack: () => void }) {
   const { motor, fuel } = useSetup();
   const { setLastResult } = useBanco();
+  const { publishMany } = useChain();
   const { toast } = useToast();
   const [taxa, setTaxa] = useState(motor ? String(motor.tc) : "");
   const [rpm, setRpm] = useState(motor ? String(motor.rpc) : "");
@@ -169,13 +173,14 @@ export function AvancoCalc({ onBack }: { onBack: () => void }) {
     const v = avancoIgnicao(fuel, t, rp);
     setR(v);
     setLastResult({ tipo: "avanco", dados: { fuel, taxa: t, rpm: rp, avanco: +v.toFixed(1) } });
+    publishMany("Avanço", { taxa_compressao: t, rpm_pico: rp });
   }
   function clear() { setTaxa(""); setRpm(""); setR(null); setLastResult(null); }
 
   return (
     <CalcShell title="Avanço de Ignição" subtitle="Graus APMS (referência)" onBack={onBack}>
-      <NumberField label="Taxa de Compressão" value={taxa} onChange={(e) => setTaxa(e.target.value)} prefill={motor ? `${motor.tc}:1` : undefined} placeholder="Ex: 11.5" />
-      <NumberField label="RPM Alvo" value={rpm} onChange={(e) => setRpm(e.target.value)} prefill={motor ? `${motor.rpc}` : undefined} placeholder="Ex: 9000" />
+      <NumberField chainKey="taxa_compressao" onChainApply={setTaxa} label="Taxa de Compressão" value={taxa} onChange={(e) => setTaxa(e.target.value)} prefill={motor ? `${motor.tc}:1` : undefined} placeholder="Ex: 11.5" />
+      <NumberField chainKey="rpm_pico" onChainApply={setRpm} label="RPM Alvo" value={rpm} onChange={(e) => setRpm(e.target.value)} prefill={motor ? `${motor.rpc}` : undefined} placeholder="Ex: 9000" />
       <div className="rounded-lg surface-2 px-3 py-2 mb-3.5 text-[11px] text-text-muted">
         Combustível: <strong className="text-primary">{FUEL[fuel].label}</strong> · Base: <strong className="text-primary">{FUEL[fuel].base_ig}°</strong>
       </div>
