@@ -1,5 +1,6 @@
 import { ChevronLeft } from "lucide-react";
 import { useEffect, type ReactNode } from "react";
+import { trackCalcOpen } from "@/lib/usageTracking";
 
 type Props = {
   title: string;
@@ -9,6 +10,12 @@ type Props = {
 };
 
 export function CalcShell({ title, subtitle, onBack, children }: Props) {
+  // Registra abertura da calculadora (id = title slug)
+  useEffect(() => {
+    const calcId = title.toLowerCase().replace(/\s+/g, "_").replace(/[^a-z0-9_]/g, "");
+    trackCalcOpen(calcId, { title, subtitle });
+  }, [title, subtitle]);
+
   // Esc volta — atalho de teclado dentro de qualquer calculadora.
   useEffect(() => {
     function onKey(e: KeyboardEvent) {

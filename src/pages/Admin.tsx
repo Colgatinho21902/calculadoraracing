@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ArrowLeft, Plus, Pencil, Trash2, Power, KeyRound, ScrollText, Users } from "lucide-react";
+import { ArrowLeft, Plus, Pencil, Trash2, Power, KeyRound, ScrollText, Users, BarChart3 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { UsagePanel } from "@/components/admin/UsagePanel";
 
 type Row = {
   id: string;
@@ -25,7 +26,7 @@ type LogRow = {
   created_at: string;
 };
 
-type Tab = "users" | "logs";
+type Tab = "users" | "logs" | "usage";
 
 async function callAdmin(action: string, payload: Record<string, unknown>) {
   const { data, error } = await supabase.functions.invoke("admin-users", {
@@ -65,16 +66,25 @@ export default function Admin() {
 
       <div className="max-w-3xl mx-auto px-4 py-5">
         {/* Tabs */}
-        <div className="flex gap-1 p-1 rounded-xl bg-bg-elev-1 mb-5 w-fit">
+        <div className="flex gap-1 p-1 rounded-xl bg-bg-elev-1 mb-5 w-fit flex-wrap">
           <TabBtn active={tab === "users"} onClick={() => setTab("users")} icon={Users}>
             Usuários
           </TabBtn>
+          <TabBtn active={tab === "usage"} onClick={() => setTab("usage")} icon={BarChart3}>
+            Uso
+          </TabBtn>
           <TabBtn active={tab === "logs"} onClick={() => setTab("logs")} icon={ScrollText}>
-            Logs de acesso
+            Logs
           </TabBtn>
         </div>
 
-        {tab === "users" ? <UsersPanel currentUserId={user?.id ?? null} /> : <LogsPanel />}
+        {tab === "users" ? (
+          <UsersPanel currentUserId={user?.id ?? null} />
+        ) : tab === "usage" ? (
+          <UsagePanel />
+        ) : (
+          <LogsPanel />
+        )}
       </div>
     </div>
   );
@@ -471,6 +481,7 @@ function LogsPanel() {
     { v: "all", l: "Todos" },
     { v: "login", l: "Logins" },
     { v: "logout", l: "Logouts" },
+    { v: "calc_open", l: "Cálculos abertos" },
     { v: "user_created", l: "Criados" },
     { v: "user_deleted", l: "Excluídos" },
     { v: "password_reset", l: "Senha resetada" },
@@ -530,6 +541,7 @@ function EventBadge({ event }: { event: string }) {
   const map: Record<string, { label: string; cls: string }> = {
     login: { label: "Entrou", cls: "bg-primary/15 text-primary" },
     logout: { label: "Saiu", cls: "bg-bg-elev-3 text-text-muted" },
+    calc_open: { label: "Calc", cls: "bg-info/15 text-info" },
     user_created: { label: "Criado", cls: "bg-info/15 text-info" },
     user_deleted: { label: "Excluído", cls: "bg-destructive/15 text-destructive" },
     password_reset: { label: "Senha", cls: "bg-warning/15 text-warning" },
