@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { SetupProvider } from "@/hooks/useSetup";
 import { BancoProvider } from "@/hooks/useBanco";
+import { ChainProvider } from "@/hooks/useChain";
 import { useFavorites } from "@/hooks/useFavorites";
 import { useShortcuts } from "@/hooks/useShortcuts";
 import { TopBar } from "@/components/TopBar";
@@ -117,7 +118,9 @@ function IndexInner() {
 const Index = () => (
   <SetupProvider>
     <BancoProvider>
-      <IndexInner />
+      <ChainProvider>
+        <IndexInner />
+      </ChainProvider>
     </BancoProvider>
   </SetupProvider>
 );
