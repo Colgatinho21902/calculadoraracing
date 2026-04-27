@@ -55,6 +55,7 @@ export type Database = {
           id: string
           is_active: boolean
           last_login_at: string | null
+          session_id: string | null
           updated_at: string
           username: string
         }
@@ -65,6 +66,7 @@ export type Database = {
           id: string
           is_active?: boolean
           last_login_at?: string | null
+          session_id?: string | null
           updated_at?: string
           username: string
         }
@@ -75,6 +77,7 @@ export type Database = {
           id?: string
           is_active?: boolean
           last_login_at?: string | null
+          session_id?: string | null
           updated_at?: string
           username?: string
         }
