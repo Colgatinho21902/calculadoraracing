@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ArrowLeft, Plus, Pencil, Trash2, Power, KeyRound, ScrollText, Users } from "lucide-react";
+import { ArrowLeft, Plus, Pencil, Trash2, Power, KeyRound, ScrollText, Users, BarChart3 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { UsagePanel } from "@/components/admin/UsagePanel";
 
 type Row = {
   id: string;
@@ -25,7 +26,7 @@ type LogRow = {
   created_at: string;
 };
 
-type Tab = "users" | "logs";
+type Tab = "users" | "logs" | "usage";
 
 async function callAdmin(action: string, payload: Record<string, unknown>) {
   const { data, error } = await supabase.functions.invoke("admin-users", {
@@ -65,16 +66,25 @@ export default function Admin() {
 
       <div className="max-w-3xl mx-auto px-4 py-5">
         {/* Tabs */}
-        <div className="flex gap-1 p-1 rounded-xl bg-bg-elev-1 mb-5 w-fit">
+        <div className="flex gap-1 p-1 rounded-xl bg-bg-elev-1 mb-5 w-fit flex-wrap">
           <TabBtn active={tab === "users"} onClick={() => setTab("users")} icon={Users}>
             Usuários
           </TabBtn>
+          <TabBtn active={tab === "usage"} onClick={() => setTab("usage")} icon={BarChart3}>
+            Uso
+          </TabBtn>
           <TabBtn active={tab === "logs"} onClick={() => setTab("logs")} icon={ScrollText}>
-            Logs de acesso
+            Logs
           </TabBtn>
         </div>
 
-        {tab === "users" ? <UsersPanel currentUserId={user?.id ?? null} /> : <LogsPanel />}
+        {tab === "users" ? (
+          <UsersPanel currentUserId={user?.id ?? null} />
+        ) : tab === "usage" ? (
+          <UsagePanel />
+        ) : (
+          <LogsPanel />
+        )}
       </div>
     </div>
   );
