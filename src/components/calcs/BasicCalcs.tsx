@@ -5,6 +5,7 @@ import { NumberField } from "@/components/NumberField";
 import { ResultCard } from "@/components/ResultCard";
 import { useSetup } from "@/hooks/useSetup";
 import { useBanco } from "@/hooks/useBanco";
+import { useChain } from "@/hooks/useChain";
 import { cilindrada, taxaCompressao, vmp, relacaoRL, fmt, pctChange, clamp01 } from "@/lib/formulas";
 import { tcMaxima, FUEL } from "@/lib/data/honda";
 import { Eraser, Play } from "lucide-react";
