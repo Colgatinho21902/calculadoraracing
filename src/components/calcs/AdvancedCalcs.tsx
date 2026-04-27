@@ -7,6 +7,7 @@ import { ResultCard } from "@/components/ResultCard";
 import { SaveDialog } from "@/components/SaveDialog";
 import { useSetup } from "@/hooks/useSetup";
 import { useBanco } from "@/hooks/useBanco";
+import { useChain } from "@/hooks/useChain";
 import { useToast } from "@/hooks/use-toast";
 import { potenciaEstimadaCv, escape as calcEscape, pesoPotencia, fmt, clamp01 } from "@/lib/formulas";
 import { FUEL } from "@/lib/data/honda";
@@ -17,6 +18,7 @@ const num = (v: string) => parseFloat(v.replace(",", "."));
 export function PotenciaCalc({ onBack }: { onBack: () => void }) {
   const { motor, modal, fuel } = useSetup();
   const { setLastResult } = useBanco();
+  const { publishMany } = useChain();
   const { toast } = useToast();
   const [cc, setCc] = useState(motor ? String(motor.cc) : "");
   const [rpm, setRpm] = useState(motor ? String(motor.rpc) : "");
@@ -30,6 +32,7 @@ export function PotenciaCalc({ onBack }: { onBack: () => void }) {
     const cv = potenciaEstimadaCv({ cilindradaCc: c, rpm: rp, modal, fuel, taxa: t, valv: motor?.v, arref: motor?.arref });
     setR(cv);
     setLastResult({ tipo: "potencia", dados: { cc: c, rpm: rp, taxa: t, modal, fuel, cv: +cv.toFixed(1) } });
+    publishMany("Potência Estimada", { cilindrada_cc: c, rpm_pico: rp, taxa_compressao: t, potencia_cv: +cv.toFixed(1) });
   }
   function clear() { setCc(""); setRpm(""); setTaxa(""); setR(null); setLastResult(null); }
 
@@ -42,9 +45,9 @@ export function PotenciaCalc({ onBack }: { onBack: () => void }) {
 
   return (
     <CalcShell title="Potência Estimada" subtitle="Cálculo baseado em cilindrada, RPM, taxa e combustível" onBack={onBack}>
-      <NumberField label="Cilindrada (cm³)" value={cc} onChange={(e) => setCc(e.target.value)} prefill={motor ? `${motor.cc}cc` : undefined} placeholder="Ex: 200" />
-      <NumberField label="RPM de Pico" value={rpm} onChange={(e) => setRpm(e.target.value)} prefill={motor ? `${motor.rpc} rpm` : undefined} placeholder="Ex: 11000" />
-      <NumberField label="Taxa de Compressão" value={taxa} onChange={(e) => setTaxa(e.target.value)} prefill={motor ? `${motor.tc}:1` : undefined} placeholder="Ex: 11.5" />
+      <NumberField chainKey="cilindrada_cc" onChainApply={setCc} label="Cilindrada (cm³)" value={cc} onChange={(e) => setCc(e.target.value)} prefill={motor ? `${motor.cc}cc` : undefined} placeholder="Ex: 200" />
+      <NumberField chainKey="rpm_pico" onChainApply={setRpm} label="RPM de Pico" value={rpm} onChange={(e) => setRpm(e.target.value)} prefill={motor ? `${motor.rpc} rpm` : undefined} placeholder="Ex: 11000" />
+      <NumberField chainKey="taxa_compressao" onChainApply={setTaxa} label="Taxa de Compressão" value={taxa} onChange={(e) => setTaxa(e.target.value)} prefill={motor ? `${motor.tc}:1` : undefined} placeholder="Ex: 11.5" />
       <div className="rounded-lg surface-2 px-3 py-2 mb-3.5 text-[11px] text-text-muted">
         Modalidade: <strong className="text-primary">{modal}</strong> · Combustível: <strong className="text-primary">{FUEL[fuel].label}</strong>
       </div>
@@ -75,6 +78,7 @@ export function PotenciaCalc({ onBack }: { onBack: () => void }) {
 export function EscapeCalc({ onBack }: { onBack: () => void }) {
   const { motor } = useSetup();
   const { setLastResult } = useBanco();
+  const { publishMany } = useChain();
   const { toast } = useToast();
   const [cc, setCc] = useState(motor ? String(motor.cc) : "");
   const [rpm, setRpm] = useState(motor ? String(motor.rpc) : "");
@@ -87,13 +91,14 @@ export function EscapeCalc({ onBack }: { onBack: () => void }) {
     const e = calcEscape(c, rp);
     setR(e);
     setLastResult({ tipo: "escape", dados: { cc: c, rpm: rp, dia: +e.diaMm.toFixed(1), comp: +e.lIdealMm.toFixed(0) } });
+    publishMany("Escape", { cilindrada_cc: c, rpm_pico: rp });
   }
   function clear() { setCc(""); setRpm(""); setR(null); setLastResult(null); }
 
   return (
     <CalcShell title="Escape" subtitle="Diâmetro e comprimento do primário" onBack={onBack}>
-      <NumberField label="Cilindrada (cm³)" value={cc} onChange={(e) => setCc(e.target.value)} prefill={motor ? `${motor.cc}cc` : undefined} placeholder="Ex: 162.7" />
-      <NumberField label="RPM de Pico" value={rpm} onChange={(e) => setRpm(e.target.value)} prefill={motor ? `${motor.rpc} rpm` : undefined} placeholder="Ex: 9500" />
+      <NumberField chainKey="cilindrada_cc" onChainApply={setCc} label="Cilindrada (cm³)" value={cc} onChange={(e) => setCc(e.target.value)} prefill={motor ? `${motor.cc}cc` : undefined} placeholder="Ex: 162.7" />
+      <NumberField chainKey="rpm_pico" onChainApply={setRpm} label="RPM de Pico" value={rpm} onChange={(e) => setRpm(e.target.value)} prefill={motor ? `${motor.rpc} rpm` : undefined} placeholder="Ex: 9500" />
       <div className="flex flex-col gap-2">
         <Button onClick={calc}><Play className="size-4" /> Calcular Escape</Button>
         <Button onClick={clear} variant="secondary"><Eraser className="size-4" /> Limpar</Button>
@@ -120,6 +125,7 @@ export function EscapeCalc({ onBack }: { onBack: () => void }) {
 export function PesoCalc({ onBack }: { onBack: () => void }) {
   const { motor, modal } = useSetup();
   const { setLastResult } = useBanco();
+  const { publishMany } = useChain();
   const { toast } = useToast();
   const [kg, setKg] = useState("");
   const [cv, setCv] = useState(motor ? String(motor.cv) : "");
@@ -132,6 +138,7 @@ export function PesoCalc({ onBack }: { onBack: () => void }) {
     const rel = pesoPotencia(k, c);
     setR(rel);
     setLastResult({ tipo: "peso", dados: { kg: k, cv: c, relacao: +rel.toFixed(2) } });
+    publishMany("Peso", { potencia_cv: c });
   }
   function clear() { setKg(""); setCv(""); setR(null); setLastResult(null); }
 
@@ -147,7 +154,7 @@ export function PesoCalc({ onBack }: { onBack: () => void }) {
   return (
     <CalcShell title="Peso / Potência" subtitle="Relação kg por CV" onBack={onBack}>
       <NumberField label="Peso Total (moto + piloto, kg)" value={kg} onChange={(e) => setKg(e.target.value)} placeholder="Ex: 210" hint="Peso da moto + piloto equipado. Quanto menor, mais rápida — especialmente na arrancada." />
-      <NumberField label="Potência (CV)" value={cv} onChange={(e) => setCv(e.target.value)} prefill={motor ? `${motor.cv}cv` : undefined} placeholder="Ex: 14.4" />
+      <NumberField chainKey="potencia_cv" onChainApply={setCv} label="Potência (CV)" value={cv} onChange={(e) => setCv(e.target.value)} prefill={motor ? `${motor.cv}cv` : undefined} placeholder="Ex: 14.4" />
       <div className="flex flex-col gap-2">
         <Button onClick={calc}><Play className="size-4" /> Calcular Relação</Button>
         <Button onClick={clear} variant="secondary"><Eraser className="size-4" /> Limpar</Button>
