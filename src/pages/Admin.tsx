@@ -481,6 +481,7 @@ function LogsPanel() {
     { v: "all", l: "Todos" },
     { v: "login", l: "Logins" },
     { v: "logout", l: "Logouts" },
+    { v: "calc_open", l: "Cálculos abertos" },
     { v: "user_created", l: "Criados" },
     { v: "user_deleted", l: "Excluídos" },
     { v: "password_reset", l: "Senha resetada" },
@@ -540,6 +541,7 @@ function EventBadge({ event }: { event: string }) {
   const map: Record<string, { label: string; cls: string }> = {
     login: { label: "Entrou", cls: "bg-primary/15 text-primary" },
     logout: { label: "Saiu", cls: "bg-bg-elev-3 text-text-muted" },
+    calc_open: { label: "Calc", cls: "bg-info/15 text-info" },
     user_created: { label: "Criado", cls: "bg-info/15 text-info" },
     user_deleted: { label: "Excluído", cls: "bg-destructive/15 text-destructive" },
     password_reset: { label: "Senha", cls: "bg-warning/15 text-warning" },
