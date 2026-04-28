@@ -168,7 +168,39 @@ export function TransmissaoCalc({ onBack }: { onBack: () => void }) {
             </select>
           </div>
           {pneuKey === "manual" && (
-            <NumberField label="Diâmetro Externo (mm)" value={pneuMm} onChange={(e) => setPneuMm(e.target.value)} placeholder="Ex: 619" hint="Meça com fita métrica ou calcule: aro×25.4 + 2×(largura×perfil%)." />
+            <NumberField label="Diâmetro Externo (mm)" value={pneuMm} onChange={(e) => setPneuMm(e.target.value)} placeholder="Ex: 619" hint="Meça da banda de rodagem até a outra ponta passando pelo centro." />
+          )}
+          {pneuKey === "custom" && (
+            <div className="mb-3.5 rounded-lg border border-primary/30 bg-primary/5 p-3">
+              <div className="mb-2 font-display text-[10px] font-bold uppercase tracking-widest text-primary">🛠️ Construtor ISO — largura/perfil-aro</div>
+              <div className="grid grid-cols-3 gap-2">
+                <NumberField label="Largura (mm)" value={cLarg} onChange={(e) => setCLarg(e.target.value)} placeholder="140" min={50} max={250} />
+                <NumberField label="Perfil (%)" value={cPerf} onChange={(e) => setCPerf(e.target.value)} placeholder="70" min={30} max={100} />
+                <NumberField label="Aro (pol)" value={cAro} onChange={(e) => setCAro(e.target.value)} placeholder="17" min={10} max={23} />
+              </div>
+              <div className="text-[11px] text-text-muted">Ex: pneu <b>140/70-17</b> → 140, 70, 17.</div>
+            </div>
+          )}
+          {pneuKey && (
+            <div className="mb-3.5">
+              <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wide text-text-muted">Estado do Pneu</label>
+              <select value={desgaste} onChange={(e) => setDesgaste(e.target.value as keyof typeof DESGASTE)} className="w-full appearance-none rounded-lg border-[1.5px] border-border-strong surface-2 px-3 py-2.5 text-[14px] text-foreground focus:border-primary focus:outline-none">
+                {Object.entries(DESGASTE).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
+              </select>
+            </div>
+          )}
+          {dNom > 0 && (
+            <div className={cn(
+              "mb-3 rounded-lg border p-2.5 text-[12px]",
+              pneuValido ? "border-primary/30 bg-primary/5 text-foreground/85" : "border-destructive/40 bg-destructive/10 text-destructive"
+            )}>
+              <div className="flex justify-between gap-2">
+                <span>Ø nominal: <b>{dNom.toFixed(1)} mm</b></span>
+                <span>Ø rolante: <b>{dEf.toFixed(1)} mm</b></span>
+                <span>Circ.: <b>{circ.toFixed(3)} m</b></span>
+              </div>
+              {!pneuValido && <div className="mt-1">⚠️ Fora do intervalo realista (400–800 mm). Confira largura/perfil/aro.</div>}
+            </div>
           )}
           <div className="flex flex-col gap-2">
             <Button onClick={calcVel}><Play className="size-4" /> Calcular Velocidade</Button>
@@ -181,7 +213,7 @@ export function TransmissaoCalc({ onBack }: { onBack: () => void }) {
               meta={[
                 { value: (num(coroa) / num(pinhao)).toFixed(3), label: "Relação C/P" },
                 { value: fmt(vel, 1), label: "km/h", highlight: "primary" },
-                { value: pneuKey === "manual" ? Math.round(num(pneuMm)) : Math.round(PNEUS[pneuKey]?.mm || 0), label: "Ø Pneu mm" },
+                { value: Math.round(dEf), label: "Ø rolante mm" },
               ]}
               diagnostico={velTip}
               onSave={() => setSaveOpen(true)}
