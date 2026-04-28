@@ -76,18 +76,77 @@ export const MODELOS_4V = Object.entries(HONDA).filter(([, m]) => m.grupo === "4
 export const MODELOS_HONDA = Object.entries(HONDA).filter(([, m]) => m.marca === "Honda").map(([k]) => k);
 export const MODELOS_YAMAHA = Object.entries(HONDA).filter(([, m]) => m.marca === "Yamaha").map(([k]) => k);
 
-// Pneus traseiros — Ø externo (mm)
-export type Pneu = { mm: number; label: string };
+// ────────── Pneus ──────────
+// Fórmula ISO (métrica): Ø_mm = aro_pol × 25.4 + 2 × (largura_mm × perfil/100)
+// Fórmula diagonal (ex 2.75-18): altura ≈ largura_pol × 25.4  (perfil ~100%)
+// FATOR_CARGA: pneu sob peso da moto deforma ~3% (rolling diameter real)
+export const FATOR_CARGA_PNEU = 0.97;
+
+export type Pneu = { mm: number; label: string; aro: number; tipo: "diag" | "iso" };
+
+function pneuISO(largura: number, perfil: number, aro: number): number {
+  return aro * 25.4 + 2 * (largura * perfil / 100);
+}
+function pneuDiag(largura_pol: number, aro: number): number {
+  // altura = largura em pol × 25.4 (perfil 100%)
+  return aro * 25.4 + 2 * (largura_pol * 25.4);
+}
+
 export const PNEUS: Record<string, Pneu> = {
-  "2.50-18":   { mm: 18 * 25.4 + 2 * (2.50 * 25.4),  label: "2.50-18 (aro 18)" },
-  "2.75-18":   { mm: 18 * 25.4 + 2 * (2.75 * 25.4),  label: "2.75-18 (aro 18)" },
-  "90/90-18":  { mm: 18 * 25.4 + 2 * (90 * 0.90),    label: "90/90-18 (aro 18)" },
-  "90/90-17":  { mm: 17 * 25.4 + 2 * (90 * 0.90),    label: "90/90-17 (aro 17)" },
-  "100/80-17": { mm: 17 * 25.4 + 2 * (100 * 0.80),   label: "100/80-17 (aro 17)" },
-  "110/80-17": { mm: 17 * 25.4 + 2 * (110 * 0.80),   label: "110/80-17 (aro 17)" },
-  "140/70-17": { mm: 17 * 25.4 + 2 * (140 * 0.70),   label: "140/70-17 (aro 17)" },
-  "150/70-17": { mm: 17 * 25.4 + 2 * (150 * 0.70),   label: "150/70-17 (aro 17)" },
-  manual:      { mm: 0, label: "Inserir manualmente (mm)" },
+  // ───── Diagonais (CG, Pop, Biz, off-road leve) ─────
+  "2.50-17":   { mm: pneuDiag(2.50, 17), label: "2.50-17 (CG/Pop traseiro)",     aro: 17, tipo: "diag" },
+  "2.75-17":   { mm: pneuDiag(2.75, 17), label: "2.75-17 (Biz/CG traseiro)",     aro: 17, tipo: "diag" },
+  "2.75-18":   { mm: pneuDiag(2.75, 18), label: "2.75-18 (CG dianteiro/clássico)",aro: 18, tipo: "diag" },
+  "3.00-17":   { mm: pneuDiag(3.00, 17), label: "3.00-17 (CG/Titan traseiro)",   aro: 17, tipo: "diag" },
+  "3.00-18":   { mm: pneuDiag(3.00, 18), label: "3.00-18 (clássico)",            aro: 18, tipo: "diag" },
+  "3.50-18":   { mm: pneuDiag(3.50, 18), label: "3.50-18 (clássico maior)",      aro: 18, tipo: "diag" },
+  "4.10-18":   { mm: pneuDiag(4.10, 18), label: "4.10-18 (custom)",              aro: 18, tipo: "diag" },
+
+  // ───── ISO aro 14 (Biz, Pop scooter) ─────
+  "60/100-14": { mm: pneuISO(60, 100, 14),  label: "60/100-14 (Biz traseiro)",    aro: 14, tipo: "iso" },
+  "80/100-14": { mm: pneuISO(80, 100, 14),  label: "80/100-14 (Biz traseiro alt)", aro: 14, tipo: "iso" },
+
+  // ───── ISO aro 17 (street) ─────
+  "70/90-17":  { mm: pneuISO(70, 90, 17),   label: "70/90-17 (CG dianteiro)",     aro: 17, tipo: "iso" },
+  "80/90-17":  { mm: pneuISO(80, 90, 17),   label: "80/90-17 (Fan/Titan dianteiro)",aro: 17, tipo: "iso" },
+  "90/90-17":  { mm: pneuISO(90, 90, 17),   label: "90/90-17 (CG/Titan traseiro)",aro: 17, tipo: "iso" },
+  "100/80-17": { mm: pneuISO(100, 80, 17),  label: "100/80-17 (Twister/Fazer di)",aro: 17, tipo: "iso" },
+  "110/70-17": { mm: pneuISO(110, 70, 17),  label: "110/70-17 (esportiva di)",    aro: 17, tipo: "iso" },
+  "110/80-17": { mm: pneuISO(110, 80, 17),  label: "110/80-17 (XRE 190 traseiro)",aro: 17, tipo: "iso" },
+  "120/70-17": { mm: pneuISO(120, 70, 17),  label: "120/70-17 (CB 300/MT-03 di)", aro: 17, tipo: "iso" },
+  "130/70-17": { mm: pneuISO(130, 70, 17),  label: "130/70-17 (Twister/Fazer tr)",aro: 17, tipo: "iso" },
+  "140/70-17": { mm: pneuISO(140, 70, 17),  label: "140/70-17 (CB 300 traseiro)", aro: 17, tipo: "iso" },
+  "140/60-17": { mm: pneuISO(140, 60, 17),  label: "140/60-17 (esportiva tr)",    aro: 17, tipo: "iso" },
+  "150/60-17": { mm: pneuISO(150, 60, 17),  label: "150/60-17 (MT-03 traseiro)",  aro: 17, tipo: "iso" },
+  "150/70-17": { mm: pneuISO(150, 70, 17),  label: "150/70-17 (CB 500 traseiro)", aro: 17, tipo: "iso" },
+  "160/60-17": { mm: pneuISO(160, 60, 17),  label: "160/60-17 (MT-07 traseiro)",  aro: 17, tipo: "iso" },
+  "180/55-17": { mm: pneuISO(180, 55, 17),  label: "180/55-17 (esportiva tr)",    aro: 17, tipo: "iso" },
+
+  // ───── ISO aro 18 ─────
+  "90/90-18":  { mm: pneuISO(90, 90, 18),   label: "90/90-18 (clássico)",         aro: 18, tipo: "iso" },
+  "100/90-18": { mm: pneuISO(100, 90, 18),  label: "100/90-18 (XRE 190/Lander)",  aro: 18, tipo: "iso" },
+  "110/90-18": { mm: pneuISO(110, 90, 18),  label: "110/90-18 (custom/trail)",    aro: 18, tipo: "iso" },
+  "120/80-18": { mm: pneuISO(120, 80, 18),  label: "120/80-18 (trail)",           aro: 18, tipo: "iso" },
+  "130/80-18": { mm: pneuISO(130, 80, 18),  label: "130/80-18 (custom)",          aro: 18, tipo: "iso" },
+
+  // ───── ISO aro 19 (trail / dianteiro adventure) ─────
+  "90/90-19":  { mm: pneuISO(90, 90, 19),   label: "90/90-19 (XRE 300 dianteiro)",aro: 19, tipo: "iso" },
+  "100/90-19": { mm: pneuISO(100, 90, 19),  label: "100/90-19 (trail dianteiro)", aro: 19, tipo: "iso" },
+  "110/80-19": { mm: pneuISO(110, 80, 19),  label: "110/80-19 (adventure di)",    aro: 19, tipo: "iso" },
+
+  // ───── ISO aro 21 (off-road) ─────
+  "80/100-21": { mm: pneuISO(80, 100, 21),  label: "80/100-21 (CRF/XR off di)",   aro: 21, tipo: "iso" },
+  "90/90-21":  { mm: pneuISO(90, 90, 21),   label: "90/90-21 (XRE/Lander di)",    aro: 21, tipo: "iso" },
+
+  custom:      { mm: 0, label: "🛠️ Construir pneu (largura/perfil/aro)", aro: 0, tipo: "iso" },
+  manual:      { mm: 0, label: "📏 Diâmetro medido (mm)", aro: 0, tipo: "iso" },
+};
+
+// Estado de desgaste — pneu careca rola com Ø menor
+export const DESGASTE: Record<string, { fator: number; label: string }> = {
+  novo:  { fator: 1.00, label: "Novo (0%)" },
+  meia:  { fator: 0.97, label: "Meia-vida (-3%)" },
+  careca:{ fator: 0.93, label: "Careca (-7%)" },
 };
 
 // Combustíveis — valores BR (RON)
