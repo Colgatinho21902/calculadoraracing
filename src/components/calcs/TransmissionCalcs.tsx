@@ -8,7 +8,7 @@ import { SaveDialog } from "@/components/SaveDialog";
 import { useSetup } from "@/hooks/useSetup";
 import { useBanco } from "@/hooks/useBanco";
 import { useChain } from "@/hooks/useChain";
-import { PNEUS, MODAL } from "@/lib/data/honda";
+import { PNEUS, MODAL, FATOR_CARGA_PNEU, DESGASTE } from "@/lib/data/honda";
 import { velocidadeKmh, diametroVenturiMm, fmt, clamp01 } from "@/lib/formulas";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
