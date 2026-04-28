@@ -115,7 +115,7 @@ export function TransmissaoCalc({ onBack }: { onBack: () => void }) {
   }
 
   function clear() {
-    if (tab === "vel") { setCoroa(""); setPinhao(""); setFp(""); setMarcha(""); setRm(""); setRpm(""); setPneuKey(""); setPneuMm(""); setCLarg(""); setCPerf(""); setCAro(""); setDesgaste("novo"); setVel(null); }
+    if (tab === "vel") { setCoroa(""); setPinhao(""); setFp(""); setMarcha(""); setRm(""); setRpm(""); setAroSel(""); setPneuKey(""); setPneuMm(""); setCLarg(""); setCPerf(""); setCAro(""); setDesgaste("novo"); setVel(null); }
     else { setCpC(""); setCpP(""); setCpRel(null); }
     setLastResult(null);
   }
