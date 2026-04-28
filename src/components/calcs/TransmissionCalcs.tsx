@@ -31,6 +31,7 @@ export function TransmissaoCalc({ onBack }: { onBack: () => void }) {
   const [marcha, setMarcha] = useState(firstGear);
   const [rm, setRm] = useState(motor && firstGear ? String(motor.cb[firstGear]) : "");
   const [rpm, setRpm] = useState(motor ? String(motor.rpc) : "");
+  const [aroSel, setAroSel] = useState<string>(""); // "14"|"17"|"18"|"19"|"21"|"custom"|"manual"
   const [pneuKey, setPneuKey] = useState("");
   const [pneuMm, setPneuMm] = useState("");
   // construtor custom
@@ -114,7 +115,7 @@ export function TransmissaoCalc({ onBack }: { onBack: () => void }) {
   }
 
   function clear() {
-    if (tab === "vel") { setCoroa(""); setPinhao(""); setFp(""); setMarcha(""); setRm(""); setRpm(""); setPneuKey(""); setPneuMm(""); setCLarg(""); setCPerf(""); setCAro(""); setDesgaste("novo"); setVel(null); }
+    if (tab === "vel") { setCoroa(""); setPinhao(""); setFp(""); setMarcha(""); setRm(""); setRpm(""); setAroSel(""); setPneuKey(""); setPneuMm(""); setCLarg(""); setCPerf(""); setCAro(""); setDesgaste("novo"); setVel(null); }
     else { setCpC(""); setCpP(""); setCpRel(null); }
     setLastResult(null);
   }
@@ -160,23 +161,51 @@ export function TransmissaoCalc({ onBack }: { onBack: () => void }) {
             <NumberField label="Relação da Marcha" value={rm} onChange={(e) => setRm(e.target.value)} placeholder="Ex: 0.961" />
           </div>
           <NumberField chainKey="rpm_pico" onChainApply={setRpm} label={MODAL[modal].etiqueta_rpm} value={rpm} onChange={(e) => setRpm(e.target.value)} placeholder="Ex: 10000" min={500} max={20000} />
-          <div className="mb-3.5">
-            <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wide text-text-muted">Pneu Traseiro</label>
-            <select value={pneuKey} onChange={(e) => setPneuKey(e.target.value)} className="w-full appearance-none rounded-lg border-[1.5px] border-border-strong surface-2 px-3 py-2.5 text-[14px] text-foreground focus:border-primary focus:outline-none">
-              <option value="">— Selecione —</option>
-              {Object.entries(PNEUS).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
-            </select>
+          <div className="grid grid-cols-2 gap-2.5">
+            <div className="mb-3.5">
+              <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wide text-text-muted">Aro</label>
+              <select
+                value={aroSel}
+                onChange={(e) => { setAroSel(e.target.value); setPneuKey(""); }}
+                className="w-full appearance-none rounded-lg border-[1.5px] border-border-strong surface-2 px-3 py-2.5 text-[14px] text-foreground focus:border-primary focus:outline-none"
+              >
+                <option value="">— Selecione —</option>
+                {[...new Set(Object.values(PNEUS).filter(p => p.aro > 0).map(p => p.aro))].sort((a, b) => a - b).map((a) => (
+                  <option key={a} value={String(a)}>Aro {a}"</option>
+                ))}
+                <option value="custom">🛠️ Construir (largura/perfil/aro)</option>
+                <option value="manual">📏 Diâmetro medido (mm)</option>
+              </select>
+            </div>
+            <div className="mb-3.5">
+              <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wide text-text-muted">Tipo de Pneu</label>
+              <select
+                value={pneuKey}
+                onChange={(e) => setPneuKey(e.target.value)}
+                disabled={!aroSel || aroSel === "custom" || aroSel === "manual"}
+                className="w-full appearance-none rounded-lg border-[1.5px] border-border-strong surface-2 px-3 py-2.5 text-[14px] text-foreground focus:border-primary focus:outline-none disabled:opacity-50"
+              >
+                <option value="">— Selecione —</option>
+                {aroSel && aroSel !== "custom" && aroSel !== "manual" &&
+                  Object.entries(PNEUS)
+                    .filter(([, v]) => v.aro === Number(aroSel))
+                    .sort((a, b) => a[1].mm - b[1].mm)
+                    .map(([k, v]) => (
+                      <option key={k} value={k}>{v.label} — Ø {v.mm.toFixed(0)}mm</option>
+                    ))}
+              </select>
+            </div>
           </div>
-          {pneuKey === "manual" && (
-            <NumberField label="Diâmetro Externo (mm)" value={pneuMm} onChange={(e) => setPneuMm(e.target.value)} placeholder="Ex: 619" hint="Meça da banda de rodagem até a outra ponta passando pelo centro." />
+          {aroSel === "manual" && (
+            <NumberField label="Diâmetro Externo (mm)" value={pneuMm} onChange={(e) => { setPneuMm(e.target.value); setPneuKey("manual"); }} placeholder="Ex: 619" hint="Meça da banda de rodagem até a outra ponta passando pelo centro." />
           )}
-          {pneuKey === "custom" && (
+          {aroSel === "custom" && (
             <div className="mb-3.5 rounded-lg border border-primary/30 bg-primary/5 p-3">
               <div className="mb-2 font-display text-[10px] font-bold uppercase tracking-widest text-primary">🛠️ Construtor ISO — largura/perfil-aro</div>
               <div className="grid grid-cols-3 gap-2">
-                <NumberField label="Largura (mm)" value={cLarg} onChange={(e) => setCLarg(e.target.value)} placeholder="140" min={50} max={250} />
-                <NumberField label="Perfil (%)" value={cPerf} onChange={(e) => setCPerf(e.target.value)} placeholder="70" min={30} max={100} />
-                <NumberField label="Aro (pol)" value={cAro} onChange={(e) => setCAro(e.target.value)} placeholder="17" min={10} max={23} />
+                <NumberField label="Largura (mm)" value={cLarg} onChange={(e) => { setCLarg(e.target.value); setPneuKey("custom"); }} placeholder="140" min={50} max={250} />
+                <NumberField label="Perfil (%)" value={cPerf} onChange={(e) => { setCPerf(e.target.value); setPneuKey("custom"); }} placeholder="70" min={30} max={100} />
+                <NumberField label="Aro (pol)" value={cAro} onChange={(e) => { setCAro(e.target.value); setPneuKey("custom"); }} placeholder="17" min={10} max={23} />
               </div>
               <div className="text-[11px] text-text-muted">Ex: pneu <b>140/70-17</b> → 140, 70, 17.</div>
             </div>
