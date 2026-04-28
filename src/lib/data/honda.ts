@@ -93,16 +93,7 @@ function pneuDiag(largura_pol: number, aro: number): number {
 }
 
 export const PNEUS: Record<string, Pneu> = {
-  // ═══════════════ DIAGONAIS (medidas em polegadas) ═══════════════
-  // Aro 14
-  "2.50-14":   { mm: pneuDiag(2.50, 14), label: "2.50-14 (cub/cargo)",                    aro: 14, tipo: "diag" },
-  "2.75-14":   { mm: pneuDiag(2.75, 14), label: "2.75-14 (cargo/scooter)",                aro: 14, tipo: "diag" },
-  "3.00-14":   { mm: pneuDiag(3.00, 14), label: "3.00-14 (cargo)",                        aro: 14, tipo: "diag" },
-  // Aro 16
-  "2.75-16":   { mm: pneuDiag(2.75, 16), label: "2.75-16 (clássico antigo)",              aro: 16, tipo: "diag" },
-  "3.00-16":   { mm: pneuDiag(3.00, 16), label: "3.00-16 (custom traseiro)",              aro: 16, tipo: "diag" },
-  "3.50-16":   { mm: pneuDiag(3.50, 16), label: "3.50-16 (custom traseiro largo)",        aro: 16, tipo: "diag" },
-  "4.00-16":   { mm: pneuDiag(4.00, 16), label: "4.00-16 (Shadow/Mirage)",                aro: 16, tipo: "diag" },
+  // ═══════════════ DIAGONAIS (medidas em polegadas) — aro 17 a 21 ═══════════════
   // Aro 17
   "2.25-17":   { mm: pneuDiag(2.25, 17), label: "2.25-17 (cub/cargo dianteiro)",          aro: 17, tipo: "diag" },
   "2.50-17":   { mm: pneuDiag(2.50, 17), label: "2.50-17 (CG/Pop/Biz dianteiro)",         aro: 17, tipo: "diag" },
@@ -127,32 +118,7 @@ export const PNEUS: Record<string, Pneu> = {
   "2.75-21":   { mm: pneuDiag(2.75, 21), label: "2.75-21 (CRF/XR off dianteiro)",         aro: 21, tipo: "diag" },
   "3.00-21":   { mm: pneuDiag(3.00, 21), label: "3.00-21 (off-road dianteiro)",           aro: 21, tipo: "diag" },
 
-  // ═══════════════ ISO (largura/perfil-aro) ═══════════════
-  // Aro 10 (scooter)
-  "90/90-10":  { mm: pneuISO(90, 90, 10),   label: "90/90-10 (scooter PCX/Lead)",         aro: 10, tipo: "iso" },
-  "100/90-10": { mm: pneuISO(100, 90, 10),  label: "100/90-10 (scooter traseiro)",        aro: 10, tipo: "iso" },
-  // Aro 12
-  "110/70-12": { mm: pneuISO(110, 70, 12),  label: "110/70-12 (PCX/Elite dianteiro)",     aro: 12, tipo: "iso" },
-  "130/70-12": { mm: pneuISO(130, 70, 12),  label: "130/70-12 (PCX/Elite traseiro)",      aro: 12, tipo: "iso" },
-  // Aro 13
-  "120/70-13": { mm: pneuISO(120, 70, 13),  label: "120/70-13 (NMax dianteiro)",          aro: 13, tipo: "iso" },
-  "130/70-13": { mm: pneuISO(130, 70, 13),  label: "130/70-13 (NMax/Burgman tr)",         aro: 13, tipo: "iso" },
-  "140/70-13": { mm: pneuISO(140, 70, 13),  label: "140/70-13 (scooter 250)",             aro: 13, tipo: "iso" },
-  // Aro 14 (Biz/Pop)
-  "60/100-14": { mm: pneuISO(60, 100, 14),  label: "60/100-14 (Biz dianteiro)",           aro: 14, tipo: "iso" },
-  "70/90-14":  { mm: pneuISO(70, 90, 14),   label: "70/90-14 (Biz/Pop dianteiro)",        aro: 14, tipo: "iso" },
-  "80/90-14":  { mm: pneuISO(80, 90, 14),   label: "80/90-14 (Biz traseiro)",             aro: 14, tipo: "iso" },
-  "80/100-14": { mm: pneuISO(80, 100, 14),  label: "80/100-14 (Biz traseiro alt)",        aro: 14, tipo: "iso" },
-  "90/90-14":  { mm: pneuISO(90, 90, 14),   label: "90/90-14 (Biz reforçado)",            aro: 14, tipo: "iso" },
-  "100/80-14": { mm: pneuISO(100, 80, 14),  label: "100/80-14 (Biz esportivo)",           aro: 14, tipo: "iso" },
-  "100/90-14": { mm: pneuISO(100, 90, 14),  label: "100/90-14 (cargo/scooter)",           aro: 14, tipo: "iso" },
-  // Aro 15
-  "120/70-15": { mm: pneuISO(120, 70, 15),  label: "120/70-15 (Burgman dianteiro)",       aro: 15, tipo: "iso" },
-  "150/70-15": { mm: pneuISO(150, 70, 15),  label: "150/70-15 (scooter big tr)",          aro: 15, tipo: "iso" },
-  // Aro 16
-  "100/80-16": { mm: pneuISO(100, 80, 16),  label: "100/80-16 (custom dianteiro)",        aro: 16, tipo: "iso" },
-  "130/90-16": { mm: pneuISO(130, 90, 16),  label: "130/90-16 (Shadow/Mirage)",           aro: 16, tipo: "iso" },
-  "150/80-16": { mm: pneuISO(150, 80, 16),  label: "150/80-16 (cruiser)",                 aro: 16, tipo: "iso" },
+  // ═══════════════ ISO (largura/perfil-aro) — aro 17 a 21 ═══════════════
   // Aro 17 (street)
   "60/90-17":  { mm: pneuISO(60, 90, 17),   label: "60/90-17 (CG dianteiro fino)",        aro: 17, tipo: "iso" },
   "70/90-17":  { mm: pneuISO(70, 90, 17),   label: "70/90-17 (CG/Fan dianteiro)",         aro: 17, tipo: "iso" },
