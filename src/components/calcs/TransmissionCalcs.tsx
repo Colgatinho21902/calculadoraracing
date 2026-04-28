@@ -33,6 +33,11 @@ export function TransmissaoCalc({ onBack }: { onBack: () => void }) {
   const [rpm, setRpm] = useState(motor ? String(motor.rpc) : "");
   const [pneuKey, setPneuKey] = useState("");
   const [pneuMm, setPneuMm] = useState("");
+  // construtor custom
+  const [cLarg, setCLarg] = useState("");
+  const [cPerf, setCPerf] = useState("");
+  const [cAro, setCAro] = useState("");
+  const [desgaste, setDesgaste] = useState<keyof typeof DESGASTE>("novo");
   const [vel, setVel] = useState<number | null>(null);
   const [saveOpen, setSaveOpen] = useState(false);
 
