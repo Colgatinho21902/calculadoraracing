@@ -93,50 +93,115 @@ function pneuDiag(largura_pol: number, aro: number): number {
 }
 
 export const PNEUS: Record<string, Pneu> = {
-  // ───── Diagonais (CG, Pop, Biz, off-road leve) ─────
-  "2.50-17":   { mm: pneuDiag(2.50, 17), label: "2.50-17 (CG/Pop traseiro)",     aro: 17, tipo: "diag" },
-  "2.75-17":   { mm: pneuDiag(2.75, 17), label: "2.75-17 (Biz/CG traseiro)",     aro: 17, tipo: "diag" },
-  "2.75-18":   { mm: pneuDiag(2.75, 18), label: "2.75-18 (CG dianteiro/clássico)",aro: 18, tipo: "diag" },
-  "3.00-17":   { mm: pneuDiag(3.00, 17), label: "3.00-17 (CG/Titan traseiro)",   aro: 17, tipo: "diag" },
-  "3.00-18":   { mm: pneuDiag(3.00, 18), label: "3.00-18 (clássico)",            aro: 18, tipo: "diag" },
-  "3.50-18":   { mm: pneuDiag(3.50, 18), label: "3.50-18 (clássico maior)",      aro: 18, tipo: "diag" },
-  "4.10-18":   { mm: pneuDiag(4.10, 18), label: "4.10-18 (custom)",              aro: 18, tipo: "diag" },
+  // ═══════════════ DIAGONAIS (medidas em polegadas) ═══════════════
+  // Aro 14
+  "2.50-14":   { mm: pneuDiag(2.50, 14), label: "2.50-14 (cub/cargo)",                    aro: 14, tipo: "diag" },
+  "2.75-14":   { mm: pneuDiag(2.75, 14), label: "2.75-14 (cargo/scooter)",                aro: 14, tipo: "diag" },
+  "3.00-14":   { mm: pneuDiag(3.00, 14), label: "3.00-14 (cargo)",                        aro: 14, tipo: "diag" },
+  // Aro 16
+  "2.75-16":   { mm: pneuDiag(2.75, 16), label: "2.75-16 (clássico antigo)",              aro: 16, tipo: "diag" },
+  "3.00-16":   { mm: pneuDiag(3.00, 16), label: "3.00-16 (custom traseiro)",              aro: 16, tipo: "diag" },
+  "3.50-16":   { mm: pneuDiag(3.50, 16), label: "3.50-16 (custom traseiro largo)",        aro: 16, tipo: "diag" },
+  "4.00-16":   { mm: pneuDiag(4.00, 16), label: "4.00-16 (Shadow/Mirage)",                aro: 16, tipo: "diag" },
+  // Aro 17
+  "2.25-17":   { mm: pneuDiag(2.25, 17), label: "2.25-17 (cub/cargo dianteiro)",          aro: 17, tipo: "diag" },
+  "2.50-17":   { mm: pneuDiag(2.50, 17), label: "2.50-17 (CG/Pop/Biz dianteiro)",         aro: 17, tipo: "diag" },
+  "2.75-17":   { mm: pneuDiag(2.75, 17), label: "2.75-17 (Biz/CG traseiro)",              aro: 17, tipo: "diag" },
+  "3.00-17":   { mm: pneuDiag(3.00, 17), label: "3.00-17 (CG/Titan traseiro)",            aro: 17, tipo: "diag" },
+  "3.25-17":   { mm: pneuDiag(3.25, 17), label: "3.25-17 (Bros/Titan reforçado)",         aro: 17, tipo: "diag" },
+  "3.50-17":   { mm: pneuDiag(3.50, 17), label: "3.50-17 (Bros/Crosser traseiro)",        aro: 17, tipo: "diag" },
+  "4.10-17":   { mm: pneuDiag(4.10, 17), label: "4.10-17 (custom trail)",                 aro: 17, tipo: "diag" },
+  // Aro 18 (Kenda/Maggion/Pirelli — CG/CBX/clássicos)
+  "2.50-18":   { mm: pneuDiag(2.50, 18), label: "2.50-18 (CG/CBX dianteiro — Kenda)",     aro: 18, tipo: "diag" },
+  "2.75-18":   { mm: pneuDiag(2.75, 18), label: "2.75-18 (CG dianteiro/clássico)",        aro: 18, tipo: "diag" },
+  "3.00-18":   { mm: pneuDiag(3.00, 18), label: "3.00-18 (CBX/clássico)",                 aro: 18, tipo: "diag" },
+  "3.25-18":   { mm: pneuDiag(3.25, 18), label: "3.25-18 (clássico médio)",               aro: 18, tipo: "diag" },
+  "3.50-18":   { mm: pneuDiag(3.50, 18), label: "3.50-18 (CBX 200/Strada traseiro)",      aro: 18, tipo: "diag" },
+  "4.00-18":   { mm: pneuDiag(4.00, 18), label: "4.00-18 (custom)",                       aro: 18, tipo: "diag" },
+  "4.10-18":   { mm: pneuDiag(4.10, 18), label: "4.10-18 (custom largo)",                 aro: 18, tipo: "diag" },
+  "4.60-18":   { mm: pneuDiag(4.60, 18), label: "4.60-18 (cruiser)",                      aro: 18, tipo: "diag" },
+  // Aro 19
+  "2.75-19":   { mm: pneuDiag(2.75, 19), label: "2.75-19 (XR/Tornado dianteiro)",         aro: 19, tipo: "diag" },
+  "3.00-19":   { mm: pneuDiag(3.00, 19), label: "3.00-19 (trail clássico)",               aro: 19, tipo: "diag" },
+  // Aro 21
+  "2.75-21":   { mm: pneuDiag(2.75, 21), label: "2.75-21 (CRF/XR off dianteiro)",         aro: 21, tipo: "diag" },
+  "3.00-21":   { mm: pneuDiag(3.00, 21), label: "3.00-21 (off-road dianteiro)",           aro: 21, tipo: "diag" },
 
-  // ───── ISO aro 14 (Biz, Pop scooter) ─────
-  "60/100-14": { mm: pneuISO(60, 100, 14),  label: "60/100-14 (Biz traseiro)",    aro: 14, tipo: "iso" },
-  "80/100-14": { mm: pneuISO(80, 100, 14),  label: "80/100-14 (Biz traseiro alt)", aro: 14, tipo: "iso" },
-
-  // ───── ISO aro 17 (street) ─────
-  "70/90-17":  { mm: pneuISO(70, 90, 17),   label: "70/90-17 (CG dianteiro)",     aro: 17, tipo: "iso" },
-  "80/90-17":  { mm: pneuISO(80, 90, 17),   label: "80/90-17 (Fan/Titan dianteiro)",aro: 17, tipo: "iso" },
-  "90/90-17":  { mm: pneuISO(90, 90, 17),   label: "90/90-17 (CG/Titan traseiro)",aro: 17, tipo: "iso" },
-  "100/80-17": { mm: pneuISO(100, 80, 17),  label: "100/80-17 (Twister/Fazer di)",aro: 17, tipo: "iso" },
-  "110/70-17": { mm: pneuISO(110, 70, 17),  label: "110/70-17 (esportiva di)",    aro: 17, tipo: "iso" },
-  "110/80-17": { mm: pneuISO(110, 80, 17),  label: "110/80-17 (XRE 190 traseiro)",aro: 17, tipo: "iso" },
-  "120/70-17": { mm: pneuISO(120, 70, 17),  label: "120/70-17 (CB 300/MT-03 di)", aro: 17, tipo: "iso" },
-  "130/70-17": { mm: pneuISO(130, 70, 17),  label: "130/70-17 (Twister/Fazer tr)",aro: 17, tipo: "iso" },
-  "140/70-17": { mm: pneuISO(140, 70, 17),  label: "140/70-17 (CB 300 traseiro)", aro: 17, tipo: "iso" },
-  "140/60-17": { mm: pneuISO(140, 60, 17),  label: "140/60-17 (esportiva tr)",    aro: 17, tipo: "iso" },
-  "150/60-17": { mm: pneuISO(150, 60, 17),  label: "150/60-17 (MT-03 traseiro)",  aro: 17, tipo: "iso" },
-  "150/70-17": { mm: pneuISO(150, 70, 17),  label: "150/70-17 (CB 500 traseiro)", aro: 17, tipo: "iso" },
-  "160/60-17": { mm: pneuISO(160, 60, 17),  label: "160/60-17 (MT-07 traseiro)",  aro: 17, tipo: "iso" },
-  "180/55-17": { mm: pneuISO(180, 55, 17),  label: "180/55-17 (esportiva tr)",    aro: 17, tipo: "iso" },
-
-  // ───── ISO aro 18 ─────
-  "90/90-18":  { mm: pneuISO(90, 90, 18),   label: "90/90-18 (clássico)",         aro: 18, tipo: "iso" },
-  "100/90-18": { mm: pneuISO(100, 90, 18),  label: "100/90-18 (XRE 190/Lander)",  aro: 18, tipo: "iso" },
-  "110/90-18": { mm: pneuISO(110, 90, 18),  label: "110/90-18 (custom/trail)",    aro: 18, tipo: "iso" },
-  "120/80-18": { mm: pneuISO(120, 80, 18),  label: "120/80-18 (trail)",           aro: 18, tipo: "iso" },
-  "130/80-18": { mm: pneuISO(130, 80, 18),  label: "130/80-18 (custom)",          aro: 18, tipo: "iso" },
-
-  // ───── ISO aro 19 (trail / dianteiro adventure) ─────
-  "90/90-19":  { mm: pneuISO(90, 90, 19),   label: "90/90-19 (XRE 300 dianteiro)",aro: 19, tipo: "iso" },
-  "100/90-19": { mm: pneuISO(100, 90, 19),  label: "100/90-19 (trail dianteiro)", aro: 19, tipo: "iso" },
-  "110/80-19": { mm: pneuISO(110, 80, 19),  label: "110/80-19 (adventure di)",    aro: 19, tipo: "iso" },
-
-  // ───── ISO aro 21 (off-road) ─────
-  "80/100-21": { mm: pneuISO(80, 100, 21),  label: "80/100-21 (CRF/XR off di)",   aro: 21, tipo: "iso" },
-  "90/90-21":  { mm: pneuISO(90, 90, 21),   label: "90/90-21 (XRE/Lander di)",    aro: 21, tipo: "iso" },
+  // ═══════════════ ISO (largura/perfil-aro) ═══════════════
+  // Aro 10 (scooter)
+  "90/90-10":  { mm: pneuISO(90, 90, 10),   label: "90/90-10 (scooter PCX/Lead)",         aro: 10, tipo: "iso" },
+  "100/90-10": { mm: pneuISO(100, 90, 10),  label: "100/90-10 (scooter traseiro)",        aro: 10, tipo: "iso" },
+  // Aro 12
+  "110/70-12": { mm: pneuISO(110, 70, 12),  label: "110/70-12 (PCX/Elite dianteiro)",     aro: 12, tipo: "iso" },
+  "130/70-12": { mm: pneuISO(130, 70, 12),  label: "130/70-12 (PCX/Elite traseiro)",      aro: 12, tipo: "iso" },
+  // Aro 13
+  "120/70-13": { mm: pneuISO(120, 70, 13),  label: "120/70-13 (NMax dianteiro)",          aro: 13, tipo: "iso" },
+  "130/70-13": { mm: pneuISO(130, 70, 13),  label: "130/70-13 (NMax/Burgman tr)",         aro: 13, tipo: "iso" },
+  "140/70-13": { mm: pneuISO(140, 70, 13),  label: "140/70-13 (scooter 250)",             aro: 13, tipo: "iso" },
+  // Aro 14 (Biz/Pop)
+  "60/100-14": { mm: pneuISO(60, 100, 14),  label: "60/100-14 (Biz dianteiro)",           aro: 14, tipo: "iso" },
+  "70/90-14":  { mm: pneuISO(70, 90, 14),   label: "70/90-14 (Biz/Pop dianteiro)",        aro: 14, tipo: "iso" },
+  "80/90-14":  { mm: pneuISO(80, 90, 14),   label: "80/90-14 (Biz traseiro)",             aro: 14, tipo: "iso" },
+  "80/100-14": { mm: pneuISO(80, 100, 14),  label: "80/100-14 (Biz traseiro alt)",        aro: 14, tipo: "iso" },
+  "90/90-14":  { mm: pneuISO(90, 90, 14),   label: "90/90-14 (Biz reforçado)",            aro: 14, tipo: "iso" },
+  "100/80-14": { mm: pneuISO(100, 80, 14),  label: "100/80-14 (Biz esportivo)",           aro: 14, tipo: "iso" },
+  "100/90-14": { mm: pneuISO(100, 90, 14),  label: "100/90-14 (cargo/scooter)",           aro: 14, tipo: "iso" },
+  // Aro 15
+  "120/70-15": { mm: pneuISO(120, 70, 15),  label: "120/70-15 (Burgman dianteiro)",       aro: 15, tipo: "iso" },
+  "150/70-15": { mm: pneuISO(150, 70, 15),  label: "150/70-15 (scooter big tr)",          aro: 15, tipo: "iso" },
+  // Aro 16
+  "100/80-16": { mm: pneuISO(100, 80, 16),  label: "100/80-16 (custom dianteiro)",        aro: 16, tipo: "iso" },
+  "130/90-16": { mm: pneuISO(130, 90, 16),  label: "130/90-16 (Shadow/Mirage)",           aro: 16, tipo: "iso" },
+  "150/80-16": { mm: pneuISO(150, 80, 16),  label: "150/80-16 (cruiser)",                 aro: 16, tipo: "iso" },
+  // Aro 17 (street)
+  "60/90-17":  { mm: pneuISO(60, 90, 17),   label: "60/90-17 (CG dianteiro fino)",        aro: 17, tipo: "iso" },
+  "70/90-17":  { mm: pneuISO(70, 90, 17),   label: "70/90-17 (CG/Fan dianteiro)",         aro: 17, tipo: "iso" },
+  "80/90-17":  { mm: pneuISO(80, 90, 17),   label: "80/90-17 (Fan/Titan dianteiro)",      aro: 17, tipo: "iso" },
+  "80/100-17": { mm: pneuISO(80, 100, 17),  label: "80/100-17 (Bros/CG reforçado)",       aro: 17, tipo: "iso" },
+  "90/80-17":  { mm: pneuISO(90, 80, 17),   label: "90/80-17 (Factor di)",                aro: 17, tipo: "iso" },
+  "90/90-17":  { mm: pneuISO(90, 90, 17),   label: "90/90-17 (CG/Titan traseiro)",        aro: 17, tipo: "iso" },
+  "100/80-17": { mm: pneuISO(100, 80, 17),  label: "100/80-17 (Twister/Fazer di)",        aro: 17, tipo: "iso" },
+  "100/90-17": { mm: pneuISO(100, 90, 17),  label: "100/90-17 (Bros/Tornado tr)",         aro: 17, tipo: "iso" },
+  "110/70-17": { mm: pneuISO(110, 70, 17),  label: "110/70-17 (esportiva di)",            aro: 17, tipo: "iso" },
+  "110/80-17": { mm: pneuISO(110, 80, 17),  label: "110/80-17 (XRE 190 traseiro)",        aro: 17, tipo: "iso" },
+  "110/90-17": { mm: pneuISO(110, 90, 17),  label: "110/90-17 (Bros/Tornado tr alt)",     aro: 17, tipo: "iso" },
+  "120/70-17": { mm: pneuISO(120, 70, 17),  label: "120/70-17 (CB 300/MT-03 di)",         aro: 17, tipo: "iso" },
+  "120/80-17": { mm: pneuISO(120, 80, 17),  label: "120/80-17 (Twister tr)",              aro: 17, tipo: "iso" },
+  "130/70-17": { mm: pneuISO(130, 70, 17),  label: "130/70-17 (Twister/Fazer tr)",        aro: 17, tipo: "iso" },
+  "130/80-17": { mm: pneuISO(130, 80, 17),  label: "130/80-17 (Tornado/Lander tr)",       aro: 17, tipo: "iso" },
+  "140/60-17": { mm: pneuISO(140, 60, 17),  label: "140/60-17 (esportiva tr)",            aro: 17, tipo: "iso" },
+  "140/70-17": { mm: pneuISO(140, 70, 17),  label: "140/70-17 (CB 300 traseiro)",         aro: 17, tipo: "iso" },
+  "150/60-17": { mm: pneuISO(150, 60, 17),  label: "150/60-17 (MT-03 traseiro)",          aro: 17, tipo: "iso" },
+  "150/70-17": { mm: pneuISO(150, 70, 17),  label: "150/70-17 (CB 500 traseiro)",         aro: 17, tipo: "iso" },
+  "160/60-17": { mm: pneuISO(160, 60, 17),  label: "160/60-17 (MT-07 traseiro)",          aro: 17, tipo: "iso" },
+  "160/70-17": { mm: pneuISO(160, 70, 17),  label: "160/70-17 (NC/Versys tr)",            aro: 17, tipo: "iso" },
+  "170/60-17": { mm: pneuISO(170, 60, 17),  label: "170/60-17 (esportiva tr)",            aro: 17, tipo: "iso" },
+  "180/55-17": { mm: pneuISO(180, 55, 17),  label: "180/55-17 (esportiva tr)",            aro: 17, tipo: "iso" },
+  "190/50-17": { mm: pneuISO(190, 50, 17),  label: "190/50-17 (superesportiva tr)",       aro: 17, tipo: "iso" },
+  "190/55-17": { mm: pneuISO(190, 55, 17),  label: "190/55-17 (superesportiva alt)",      aro: 17, tipo: "iso" },
+  "200/55-17": { mm: pneuISO(200, 55, 17),  label: "200/55-17 (hyper traseiro)",          aro: 17, tipo: "iso" },
+  // Aro 18
+  "80/100-18": { mm: pneuISO(80, 100, 18),  label: "80/100-18 (trail leve di)",           aro: 18, tipo: "iso" },
+  "90/90-18":  { mm: pneuISO(90, 90, 18),   label: "90/90-18 (clássico/cruiser)",         aro: 18, tipo: "iso" },
+  "100/90-18": { mm: pneuISO(100, 90, 18),  label: "100/90-18 (XRE 190/Lander)",          aro: 18, tipo: "iso" },
+  "110/80-18": { mm: pneuISO(110, 80, 18),  label: "110/80-18 (trail dianteiro)",         aro: 18, tipo: "iso" },
+  "110/90-18": { mm: pneuISO(110, 90, 18),  label: "110/90-18 (custom/trail tr)",         aro: 18, tipo: "iso" },
+  "120/80-18": { mm: pneuISO(120, 80, 18),  label: "120/80-18 (trail traseiro)",          aro: 18, tipo: "iso" },
+  "120/90-18": { mm: pneuISO(120, 90, 18),  label: "120/90-18 (off-road tr)",             aro: 18, tipo: "iso" },
+  "130/70-18": { mm: pneuISO(130, 70, 18),  label: "130/70-18 (clássico/touring)",        aro: 18, tipo: "iso" },
+  "130/80-18": { mm: pneuISO(130, 80, 18),  label: "130/80-18 (custom/cruiser)",          aro: 18, tipo: "iso" },
+  "140/70-18": { mm: pneuISO(140, 70, 18),  label: "140/70-18 (touring tr)",              aro: 18, tipo: "iso" },
+  "140/80-18": { mm: pneuISO(140, 80, 18),  label: "140/80-18 (trail/off tr)",            aro: 18, tipo: "iso" },
+  "150/70-18": { mm: pneuISO(150, 70, 18),  label: "150/70-18 (adventure tr)",            aro: 18, tipo: "iso" },
+  // Aro 19 (trail/adventure dianteiro)
+  "90/90-19":  { mm: pneuISO(90, 90, 19),   label: "90/90-19 (XRE 300 dianteiro)",        aro: 19, tipo: "iso" },
+  "100/90-19": { mm: pneuISO(100, 90, 19),  label: "100/90-19 (Lander/Tenere di)",        aro: 19, tipo: "iso" },
+  "110/80-19": { mm: pneuISO(110, 80, 19),  label: "110/80-19 (adventure di)",            aro: 19, tipo: "iso" },
+  "120/70-19": { mm: pneuISO(120, 70, 19),  label: "120/70-19 (BMW GS dianteiro)",        aro: 19, tipo: "iso" },
+  // Aro 21 (off-road dianteiro)
+  "80/100-21": { mm: pneuISO(80, 100, 21),  label: "80/100-21 (CRF/XR off di)",           aro: 21, tipo: "iso" },
+  "90/90-21":  { mm: pneuISO(90, 90, 21),   label: "90/90-21 (XRE/Lander/Tenere di)",     aro: 21, tipo: "iso" },
+  "90/100-21": { mm: pneuISO(90, 100, 21),  label: "90/100-21 (motocross di)",            aro: 21, tipo: "iso" },
 
   custom:      { mm: 0, label: "🛠️ Construir pneu (largura/perfil/aro)", aro: 0, tipo: "iso" },
   manual:      { mm: 0, label: "📏 Diâmetro medido (mm)", aro: 0, tipo: "iso" },
