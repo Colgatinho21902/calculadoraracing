@@ -116,13 +116,11 @@ function IndexInner() {
 }
 
 const Index = () => (
-  <SetupProvider>
-    <BancoProvider>
-      <ChainProvider>
-        <IndexInner />
-      </ChainProvider>
-    </BancoProvider>
-  </SetupProvider>
+  <BancoProvider>
+    <ChainProvider>
+      <IndexInner />
+    </ChainProvider>
+  </BancoProvider>
 );
 
 export default Index;
