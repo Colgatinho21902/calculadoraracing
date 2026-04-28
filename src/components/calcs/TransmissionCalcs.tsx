@@ -31,6 +31,7 @@ export function TransmissaoCalc({ onBack }: { onBack: () => void }) {
   const [marcha, setMarcha] = useState(firstGear);
   const [rm, setRm] = useState(motor && firstGear ? String(motor.cb[firstGear]) : "");
   const [rpm, setRpm] = useState(motor ? String(motor.rpc) : "");
+  const [aroSel, setAroSel] = useState<string>(""); // "14"|"17"|"18"|"19"|"21"|"custom"|"manual"
   const [pneuKey, setPneuKey] = useState("");
   const [pneuMm, setPneuMm] = useState("");
   // construtor custom
