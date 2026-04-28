@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import { SetupProvider } from "@/hooks/useSetup";
 import { BancoProvider } from "@/hooks/useBanco";
 import { ChainProvider } from "@/hooks/useChain";
 import { useFavorites } from "@/hooks/useFavorites";
