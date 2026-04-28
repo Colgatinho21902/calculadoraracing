@@ -70,14 +70,38 @@ export function TransmissaoCalc({ onBack }: { onBack: () => void }) {
     if (motor && motor.cb[v]) setRm(String(motor.cb[v]));
   }
 
+  // Ø nominal do pneu (sem fator de carga / desgaste)
+  function diaNominal(): number {
+    if (!pneuKey) return 0;
+    if (pneuKey === "manual") return num(pneuMm) || 0;
+    if (pneuKey === "custom") {
+      const L = num(cLarg), P = num(cPerf), A = num(cAro);
+      if (!L || !P || !A) return 0;
+      return A * 25.4 + 2 * (L * P / 100);
+    }
+    return PNEUS[pneuKey]?.mm || 0;
+  }
+  // Ø efetivo (rolling diameter) — aplica desgaste + carga
+  function diaEfetivo(): number {
+    const d = diaNominal();
+    if (!d) return 0;
+    return d * DESGASTE[desgaste].fator * FATOR_CARGA_PNEU;
+  }
+
+  const dNom = diaNominal();
+  const dEf = diaEfetivo();
+  const circ = dEf ? (dEf * Math.PI) / 1000 : 0; // metros por volta
+  const pneuValido = dNom >= 400 && dNom <= 800;
+
   function calcVel() {
     const c = num(coroa), p = num(pinhao), f = num(fp), r = num(rm), rp = num(rpm);
     if (!c || !p || !f || !r || !rp || !pneuKey) return toast({ title: "⚠️ Preencha todos os campos", variant: "destructive" });
-    const dPneu = pneuKey === "manual" ? num(pneuMm) : PNEUS[pneuKey].mm;
-    if (!dPneu) return toast({ title: "⚠️ Insira o diâmetro do pneu", variant: "destructive" });
-    const v = velocidadeKmh({ rpm: rp, diaPneuMm: dPneu, fp: f, rm: r, coroa: c, pinhao: p });
+    const d = diaEfetivo();
+    if (!d) return toast({ title: "⚠️ Preencha o pneu corretamente", variant: "destructive" });
+    if (!pneuValido) return toast({ title: "⚠️ Ø do pneu fora do realista (400–800 mm)", variant: "destructive" });
+    const v = velocidadeKmh({ rpm: rp, diaPneuMm: d, fp: f, rm: r, coroa: c, pinhao: p });
     setVel(v);
-    setLastResult({ tipo: "transmissao", dados: { coroa: c, pinhao: p, fp: f, rm: r, rpm: rp, pneu: pneuKey, kmh: +v.toFixed(1) } });
+    setLastResult({ tipo: "transmissao", dados: { coroa: c, pinhao: p, fp: f, rm: r, rpm: rp, pneu: pneuKey, diaMm: +d.toFixed(1), kmh: +v.toFixed(1) } });
     publishMany("Transmissão", { rpm_pico: rp });
   }
 
@@ -90,7 +114,7 @@ export function TransmissaoCalc({ onBack }: { onBack: () => void }) {
   }
 
   function clear() {
-    if (tab === "vel") { setCoroa(""); setPinhao(""); setFp(""); setMarcha(""); setRm(""); setRpm(""); setPneuKey(""); setPneuMm(""); setVel(null); }
+    if (tab === "vel") { setCoroa(""); setPinhao(""); setFp(""); setMarcha(""); setRm(""); setRpm(""); setPneuKey(""); setPneuMm(""); setCLarg(""); setCPerf(""); setCAro(""); setDesgaste("novo"); setVel(null); }
     else { setCpC(""); setCpP(""); setCpRel(null); }
     setLastResult(null);
   }
