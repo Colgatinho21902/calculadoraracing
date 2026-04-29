@@ -63,8 +63,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   // Verifica se o session_id no banco ainda é o desta aba.
   // Se não for, significa que outra aba/dispositivo logou — desloga esta.
+  // Admins são isentos: podem logar em múltiplos dispositivos/navegadores.
   const checkSessionOwnership = async (uid: string) => {
     if (evictedRef.current) return;
+    // Verifica se é admin — se for, não aplica restrição de sessão única
+    const { data: roleData } = await supabase
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", uid);
+    const userIsAdmin = !!roleData?.some((r) => r.role === "admin");
+    if (userIsAdmin) return;
     const { data, error } = await supabase
       .from("profiles")
       .select("session_id")
@@ -169,6 +177,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       await supabase.auth.signOut();
       return { error: "Conta expirada. Contate o administrador." };
     }
+    // Verifica se este usuário é admin — admins não disputam sessão única
+    const { data: roleRows } = await supabase
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", data.user.id);
+    const userIsAdmin = !!roleRows?.some((r) => r.role === "admin");
+
     // Marca esta aba como a sessão "vencedora": qualquer outra fica órfã
     evictedRef.current = false;
     myTagRef.current = crypto.randomUUID();
@@ -177,7 +192,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .from("profiles")
       .update({
         last_login_at: new Date().toISOString(),
-        session_id: myTagRef.current,
+        // Admin não sobrescreve session_id, permitindo múltiplos logins simultâneos
+        ...(userIsAdmin ? {} : { session_id: myTagRef.current }),
       })
       .eq("id", data.user.id);
     await supabase.from("access_logs").insert({
