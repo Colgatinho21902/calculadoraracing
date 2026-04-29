@@ -241,13 +241,16 @@ export function TransmissaoCalc({ onBack }: { onBack: () => void }) {
             <Button onClick={clear} variant="secondary"><Eraser className="size-4" /> Limpar</Button>
           </div>
           {vel != null && (() => {
-            // Estimativa de velocidade REAL aplicando perdas típicas:
-            // - Transmissão/atrito: ~7% (corrente, rolamentos, embreagem)
-            // - Arrasto aerodinâmico: cresce com o quadrado da velocidade.
-            //   Modelo simples: penalidade extra de ~(v/200)² * 8% sobre o calculado.
-            const perdaTransm = 0.07;
-            const perdaAero = Math.pow(vel / 200, 2) * 0.08;
-            const velReal = vel * (1 - perdaTransm - perdaAero);
+            // O cálculo teórico já considera RPM real do motor → roda via fp · marcha · C/P · Ø pneu,
+            // então as perdas mecânicas da corrente/embreagem JÁ estão embutidas implicitamente
+            // (o RPM informado é o medido no motor real). A diferença entre teórico e GPS/dyno
+            // costuma ser apenas:
+            //   • escorregamento de pneu / cresc. dinâmico: ~1%
+            //   • arrasto aerodinâmico que impede atingir o RPM teórico: pequeno acima de 150 km/h
+            // Modelo realista (alinhado com GPS 193–199 vs teórico 197):
+            const perdaPneu = 0.01;
+            const perdaAero = vel > 150 ? Math.pow((vel - 150) / 200, 2) * 0.04 : 0;
+            const velReal = vel * (1 - perdaPneu - perdaAero);
             const erroPct = ((vel - velReal) / vel) * 100;
             return (
               <>
