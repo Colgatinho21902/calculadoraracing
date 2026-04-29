@@ -240,19 +240,53 @@ export function TransmissaoCalc({ onBack }: { onBack: () => void }) {
             <Button onClick={calcVel}><Play className="size-4" /> Calcular Velocidade</Button>
             <Button onClick={clear} variant="secondary"><Eraser className="size-4" /> Limpar</Button>
           </div>
-          {vel != null && (
-            <ResultCard
-              title="Velocidade Calculada"
-              gauge={{ pct: clamp01(vel / 180), value: fmt(vel, 1), unit: "km/h" }}
-              meta={[
-                { value: (num(coroa) / num(pinhao)).toFixed(3), label: "Relação C/P" },
-                { value: fmt(vel, 1), label: "km/h", highlight: "primary" },
-                { value: Math.round(dEf), label: "Ø rolante mm" },
-              ]}
-              diagnostico={velTip}
-              onSave={() => setSaveOpen(true)}
-            />
-          )}
+          {vel != null && (() => {
+            // Estimativa de velocidade REAL aplicando perdas típicas:
+            // - Transmissão/atrito: ~7% (corrente, rolamentos, embreagem)
+            // - Arrasto aerodinâmico: cresce com o quadrado da velocidade.
+            //   Modelo simples: penalidade extra de ~(v/200)² * 8% sobre o calculado.
+            const perdaTransm = 0.07;
+            const perdaAero = Math.pow(vel / 200, 2) * 0.08;
+            const velReal = vel * (1 - perdaTransm - perdaAero);
+            const erroPct = ((vel - velReal) / vel) * 100;
+            return (
+              <>
+                <ResultCard
+                  title="Velocidade Calculada"
+                  gauge={{ pct: clamp01(vel / 180), value: fmt(vel, 1), unit: "km/h" }}
+                  meta={[
+                    { value: (num(coroa) / num(pinhao)).toFixed(3), label: "Relação C/P" },
+                    { value: fmt(vel, 1), label: "km/h", highlight: "primary" },
+                    { value: Math.round(dEf), label: "Ø rolante mm" },
+                  ]}
+                  diagnostico={velTip}
+                  onSave={() => setSaveOpen(true)}
+                />
+                <div className="mt-3 rounded-lg border border-info/30 bg-info/5 p-3">
+                  <div className="mb-2 font-display text-[10px] font-bold uppercase tracking-widest text-info">
+                    📊 Calculado vs Realidade
+                  </div>
+                  <div className="grid grid-cols-3 gap-2 text-center">
+                    <div className="rounded-md surface-2 p-2">
+                      <div className="font-display text-[16px] font-bold text-foreground">{fmt(vel, 1)}</div>
+                      <div className="text-[10px] uppercase tracking-wide text-text-muted">Teórico</div>
+                    </div>
+                    <div className="rounded-md surface-2 p-2 border border-primary/40">
+                      <div className="font-display text-[16px] font-bold text-primary">{fmt(velReal, 1)}</div>
+                      <div className="text-[10px] uppercase tracking-wide text-text-muted">Real estimado</div>
+                    </div>
+                    <div className="rounded-md surface-2 p-2">
+                      <div className="font-display text-[16px] font-bold text-warning">−{erroPct.toFixed(1)}%</div>
+                      <div className="text-[10px] uppercase tracking-wide text-text-muted">Perda</div>
+                    </div>
+                  </div>
+                  <div className="mt-2 text-[11px] leading-relaxed text-foreground/80">
+                    O <b>calculado</b> é o teto teórico (RPM × relação × Ø do pneu). Na pista, perde-se ~7% em <b>transmissão</b> (corrente, embreagem) e mais por <b>arrasto aerodinâmico</b> — que cresce com o quadrado da velocidade. <b>Dinamômetro de inércia</b> e <b>GPS</b> tendem a bater entre si, e ficam próximos do <b>real estimado</b>.
+                  </div>
+                </div>
+              </>
+            );
+          })()}
         </>
       )}
 
