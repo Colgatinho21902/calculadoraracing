@@ -124,7 +124,12 @@ export function TransmissaoCalc({ onBack }: { onBack: () => void }) {
   let velTip = "";
   if (vel != null) {
     const f3 = num(coroa) / num(pinhao);
-    if (modal === "arrancada") velTip = f3 >= 3.0 ? `Relação C/P ${f3.toFixed(2)} ✅ boa para arrancada — força na largada.` : `Relação ${f3.toFixed(2)} — considere coroa maior ou pinhão menor para arrancada.`;
+    const rmN = num(rm), fpN = num(fp);
+    if (vel > 320) {
+      velTip = `⚠️ ${vel.toFixed(0)} km/h é fisicamente improvável para uma moto pequena. Revise: Relação Primária (fp típica Honda 2.8–3.5), Relação da Marcha (5ª ≈ 0.85–1.0; nunca >1.5 em marcha alta) e Coroa/Pinhão (C/P entre 2.3 e 3.5). Valores invertidos (ex: pinhão maior que coroa, ou fp/rm trocados) inflam a velocidade.`;
+    } else if (rmN > 1.5 || fpN < 1.5) {
+      velTip = `⚠️ Conferir relações: fp=${fpN} e marcha=${rmN} parecem fora do padrão Honda (fp 2.8–3.5; marcha 0.8–2.5). Resultado pode estar superestimado.`;
+    } else if (modal === "arrancada") velTip = f3 >= 3.0 ? `Relação C/P ${f3.toFixed(2)} ✅ boa para arrancada — força na largada.` : `Relação ${f3.toFixed(2)} — considere coroa maior ou pinhão menor para arrancada.`;
     else if (modal === "bololo") velTip = f3 <= 2.75 ? `Relação ${f3.toFixed(2)} ✅ boa para velocidade final.` : `Relação ${f3.toFixed(2)} — diminua coroa ou aumente pinhão para mais velocidade.`;
     else velTip = `Relação ${f3.toFixed(2)}. Para rua, 2.7–3.1 é o equilíbrio ideal.`;
   }

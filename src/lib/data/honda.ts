@@ -121,6 +121,7 @@ export const PNEUS: Record<string, Pneu> = {
   // ═══════════════ ISO (largura/perfil-aro) — aro 17 a 21 ═══════════════
   // Aro 17 (street)
   "60/90-17":  { mm: pneuISO(60, 90, 17),   label: "60/90-17 (CG dianteiro fino)",        aro: 17, tipo: "iso" },
+  "60/100-17": { mm: pneuISO(60, 100, 17),  label: "60/100-17 (cub/cargo dianteiro ISO)", aro: 17, tipo: "iso" },
   "70/90-17":  { mm: pneuISO(70, 90, 17),   label: "70/90-17 (CG/Fan dianteiro)",         aro: 17, tipo: "iso" },
   "80/90-17":  { mm: pneuISO(80, 90, 17),   label: "80/90-17 (Fan/Titan dianteiro)",      aro: 17, tipo: "iso" },
   "80/100-17": { mm: pneuISO(80, 100, 17),  label: "80/100-17 (Bros/CG reforçado)",       aro: 17, tipo: "iso" },
