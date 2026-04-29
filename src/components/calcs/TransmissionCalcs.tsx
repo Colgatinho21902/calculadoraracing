@@ -284,7 +284,7 @@ export function TransmissaoCalc({ onBack }: { onBack: () => void }) {
                     </div>
                   </div>
                   <div className="mt-2 text-[11px] leading-relaxed text-foreground/80">
-                    O <b>calculado</b> é o teto teórico (RPM × relação × Ø do pneu). Na pista, perde-se ~7% em <b>transmissão</b> (corrente, embreagem) e mais por <b>arrasto aerodinâmico</b> — que cresce com o quadrado da velocidade. <b>Dinamômetro de inércia</b> e <b>GPS</b> tendem a bater entre si, e ficam próximos do <b>real estimado</b>.
+                    O <b>calculado</b> parte do RPM real do motor passando por relação primária, marcha, C/P e Ø do pneu — as perdas de corrente/embreagem já estão embutidas. A diferença até o <b>GPS/dinamômetro</b> é pequena (~1–3%) e vem do <b>escorregamento do pneu</b> e do <b>arrasto aerodinâmico</b> acima de 150 km/h. Por isso teórico ≈ medido quando o setup está coerente.
                   </div>
                 </div>
               </>
