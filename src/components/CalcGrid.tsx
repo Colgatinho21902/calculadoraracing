@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Cog, Flame, MoveVertical, Link as LinkIcon, Zap, Wind, Waves, Wrench, Syringe, TrendingUp, Gauge as GaugeIcon, Scale, Timer, Layers, Droplets, Sparkles, Search, Star, Clock, X } from "lucide-react";
+import { ChevronDown, Cog, Flame, MoveVertical, Link as LinkIcon, Zap, Wind, Waves, Wrench, Syringe, TrendingUp, Gauge as GaugeIcon, Scale, Timer, Layers, Droplets, Sparkles, Search, Star, Clock, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useFavorites } from "@/hooks/useFavorites";
 
@@ -48,6 +48,7 @@ type Props = {
 };
 
 export function CalcGrid({ active, onOpen, searchQuery = "", onClearSearch }: Props) {
+  const [openGroup, setOpenGroup] = useState<string | null>("motor");
     const { favs, recents, toggleFav, isFav } = useFavorites();
 
   const norm = (t: string) => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
@@ -127,38 +128,58 @@ export function CalcGrid({ active, onOpen, searchQuery = "", onClearSearch }: Pr
             </span>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
-            {GROUPS.map((g, gi) => {
+          <div className="space-y-3">
+            {GROUPS.map((g) => {
               const items = g.ids.map((id) => CALC_BY_ID[id]);
               const GroupIcon = items[0].Icon;
+              const open = openGroup === g.id;
               return (
                 <section
                   key={g.id}
                   aria-label={g.title}
                   className={cn(
-                    "rounded-[24px] border p-4 min-h-[190px]",
-                    gi === 0
-                      ? "border-primary/70 bg-primary/10 shadow-[0_0_24px_-6px_hsl(var(--primary)/0.45)]"
-                      : "border-border bg-bg-elev-1"
+                    "overflow-hidden rounded-[24px] border transition-colors",
+                    open ? "border-primary/60 bg-primary/5" : "border-border bg-bg-elev-1"
                   )}
                 >
-                  <GroupIcon className="mb-3 size-9 text-primary" />
-                  <h3 className="text-[21px] font-extrabold tracking-tight text-foreground">{g.title}</h3>
-                  <ul className="mt-2 space-y-1">
-                    {items.map((c) => (
-                      <li key={c.id}>
-                        <button
-                          type="button"
-                          onClick={() => onOpen(c.id)}
-                          className="flex w-full items-center gap-1.5 rounded-lg px-1 py-1.5 text-left text-[13.5px] font-semibold text-foreground/90 transition active:scale-[0.97] hover:bg-bg-elev-2"
-                        >
-                          <span className="size-1 shrink-0 rounded-full bg-primary" />
-                          <span className="flex-1 leading-tight">{c.name}</span>
-                          {c.isNew && <span className="rounded-full bg-primary px-1.5 py-px text-[8px] font-black uppercase text-primary-foreground">Novo</span>}
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
+                  <button
+                    type="button"
+                    onClick={() => setOpenGroup(open ? null : g.id)}
+                    aria-expanded={open}
+                    className="flex w-full items-center gap-3 px-4 py-3.5 text-left active:scale-[0.99]"
+                  >
+                    <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-primary/10">
+                      <GroupIcon className="size-6 text-primary" />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-[17px] font-extrabold leading-tight tracking-tight text-foreground">{g.title}</span>
+                      <span className="block truncate text-[12px] text-text-dim">{g.subtitle} · {items.length} calculadoras</span>
+                    </span>
+                    <ChevronDown className={cn("size-5 shrink-0 text-primary transition-transform", open && "rotate-180")} />
+                  </button>
+                  {open && (
+                    <ul className="space-y-1 px-3 pb-3">
+                      {items.map((c) => (
+                        <li key={c.id}>
+                          <button
+                            type="button"
+                            onClick={() => onOpen(c.id)}
+                            className="flex w-full items-center gap-3 rounded-2xl bg-bg-elev-2 px-3.5 py-3 text-left transition active:scale-[0.98]"
+                          >
+                            <c.Icon className="size-5 shrink-0 text-primary" />
+                            <span className="min-w-0 flex-1">
+                              <span className="flex items-center gap-2 text-[14px] font-bold leading-tight text-foreground">
+                                {c.name}
+                                {c.isNew && <span className="rounded-full bg-primary px-1.5 py-px text-[8px] font-black uppercase text-primary-foreground">Novo</span>}
+                              </span>
+                              <span className="block truncate text-[12px] text-text-dim">{c.desc}</span>
+                            </span>
+                            <ChevronDown className="size-4 shrink-0 -rotate-90 text-text-dim" />
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                 </section>
               );
             })}
