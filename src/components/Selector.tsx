@@ -244,7 +244,6 @@ export function Selector() {
           </div>
         </div>
       </div>
-      </div>
       </section>
     </div>
   );
