@@ -4,7 +4,7 @@ import { useSetup, type Mode } from "@/hooks/useSetup";
 import { useAuth } from "@/hooks/useAuth";
 import { useTheme } from "@/hooks/useTheme";
 import { cn } from "@/lib/utils";
-import logo from "@/assets/logo-calculadora-racing.png";
+import { logo } from "@/assets/logo";
 
 export function TopBar() {
   const { mode, setMode } = useSetup();
