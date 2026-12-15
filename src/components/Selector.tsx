@@ -160,7 +160,7 @@ export function Selector() {
               className="mt-1 h-11 w-full truncate border-0 bg-transparent p-0 text-[28px] font-extrabold tracking-tight text-foreground focus:ring-0 focus:ring-offset-0 [&>svg]:text-primary [&>svg]:opacity-100 [&>svg]:size-5"
               aria-label="Selecionar modelo"
             >
-              <SelectValue placeholder="Toque para escolher um modelo" />
+              <SelectValue placeholder="Toque para escolher um modelo">{modelo || undefined}</SelectValue>
             </SelectTrigger>
             <SelectContent className="max-h-[60vh] rounded-2xl border-border bg-bg-elev-1 p-1">
               <SelectItem value="__none__" className="rounded-xl py-2.5 text-xs font-semibold text-text-dim">
@@ -176,17 +176,6 @@ export function Selector() {
               </SelectGroup>
             </SelectContent>
           </Select>
-        </div>
-
-        {motor && (
-          <div className="flex flex-wrap items-center gap-2 pt-1">
-            <SpecChip>{motor.cc}cc</SpecChip>
-            <SpecChip>{motor.v}V</SpecChip>
-            <SpecChip>Ø{motor.d}×{motor.c}mm</SpecChip>
-            <SpecChip>{motor.cv}cv</SpecChip>
-            <SpecChip>arref. {motor.arref}</SpecChip>
-          </div>
-        )}
       {/* === COMBUSTÍVEL + USO (dentro do card, igual à prévia) === */}
       <div className="mt-3 grid grid-cols-2 gap-3">
         <div className="space-y-2">
@@ -244,6 +233,7 @@ export function Selector() {
           </div>
         </div>
       </div>
+        </div>
       </section>
     </div>
   );
