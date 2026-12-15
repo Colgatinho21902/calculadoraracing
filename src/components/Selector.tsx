@@ -189,9 +189,9 @@ export function Selector() {
               {(Object.entries(FUEL) as [FuelKey, typeof FUEL[FuelKey]][]).map(([k, v]) => (
                 <SelectItem key={k} value={k} className="text-xs">
                   <span className="flex items-center gap-2">
-                    <span className="text-base">{v.emoji}</span>
-                    <span className="font-semibold">{v.label}</span>
-                    <span className="num-mono text-[10px] font-bold text-primary">· {v.oct}RON</span>
+                    <Fuel className="size-4 text-primary" />
+                    <span className="font-semibold">{v.label.split(" ")[0]}</span>
+                    
                   </span>
                 </SelectItem>
               ))}
