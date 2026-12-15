@@ -120,7 +120,7 @@ export function CalcGrid({ active, onOpen, searchQuery = "", onClearSearch }: Pr
                 Categorias de Cálculo
               </h2>
               <p className="mt-0.5 text-[12px] text-text-dim">
-                Escolha a categoria para começar · Honda até 400cc
+                Escolha a categoria para começar
               </p>
             </div>
             <span className="text-[11px] font-semibold text-text-dim">

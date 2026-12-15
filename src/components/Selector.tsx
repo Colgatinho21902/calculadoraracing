@@ -143,17 +143,7 @@ export function Selector() {
             <span className="rounded-full bg-primary px-3 py-1 text-[12px] font-extrabold text-primary-foreground">
               Sua Moto
             </span>
-            <span className="flex gap-1"><span className="size-1.5 rounded-full bg-primary"/><span className="size-1.5 rounded-full bg-primary"/><span className="size-1.5 rounded-full bg-primary"/></span>
-          </div>
-          <div className="flex items-baseline justify-between gap-2">
-            <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-text-dim">
-              {motor ? motor.marca : "Marca"}
-            </span>
-            {motor && (
-              <span className="num-mono text-[10px] font-bold text-primary">
-                {motor.cc}cc · {motor.cv}cv
-              </span>
-            )}
+            {motor && <span className="num-mono text-[11px] font-bold text-primary">{motor.cc}cc · {motor.cv}cv</span>}
           </div>
           <Select value={modelo || "__none__"} onValueChange={(v) => setModelo(v === "__none__" ? "" : v)}>
             <SelectTrigger
@@ -189,7 +179,7 @@ export function Selector() {
             >
               <SelectValue>
                 <span className="flex items-center gap-2 truncate">
-                  <span className="text-base leading-none">{FUEL[fuel].emoji}</span>
+                  <Fuel className="size-4 shrink-0 text-primary" />
                   <span className="truncate">{FUEL[fuel].label}</span>
                   <span className="num-mono text-[10px] font-bold text-primary">{FUEL[fuel].oct}RON</span>
                 </span>
