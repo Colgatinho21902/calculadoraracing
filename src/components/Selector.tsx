@@ -221,7 +221,7 @@ export function Selector() {
                 onClick={() => setModal(k)}
                 aria-pressed={modal === k}
                 className={cn(
-                  "flex-1 rounded-xl text-[11px] font-bold uppercase tracking-wide transition-all",
+                  "flex-1 rounded-xl px-0.5 text-[10px] font-bold uppercase tracking-tight transition-all",
                   modal === k
                     ? "bg-primary text-primary-foreground shadow-soft"
                     : "text-text-dim active:scale-95"
