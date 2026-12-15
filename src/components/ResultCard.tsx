@@ -1,5 +1,5 @@
 import { Copy, Save, Sparkles } from "lucide-react";
-import { type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { Gauge } from "@/components/Gauge";
 import { Button } from "@/components/ui/button";
 import { useBanco } from "@/hooks/useBanco";
@@ -21,6 +21,11 @@ type Props = {
 };
 
 export function ResultCard({ title, gauge, meta, diagnostico, alert, onSave, copyText }: Props) {
+  const ref = useRef<HTMLDivElement>(null);
+  // No celular o resultado nasce abaixo da dobra: rola até ele ao calcular.
+  useEffect(() => {
+    ref.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [title, gauge?.value]);
   const { lastResult } = useBanco();
   const { toast } = useToast();
   const { mode } = useSetup();
@@ -37,7 +42,7 @@ export function ResultCard({ title, gauge, meta, diagnostico, alert, onSave, cop
   }
 
   return (
-    <div className="mt-5 animate-result rounded-3xl bg-bg-elev-1 p-5 shadow-soft ring-1 ring-primary/30">
+    <div ref={ref} className="mt-5 scroll-mt-20 animate-result rounded-3xl bg-bg-elev-1 p-5 shadow-soft ring-1 ring-primary/30">
       <div className="flex items-center justify-between">
         <span className="flex items-center gap-1.5 rounded-full bg-primary/15 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-primary">
           <Sparkles className="size-3" /> Resultado
