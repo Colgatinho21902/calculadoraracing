@@ -6,7 +6,8 @@ describe("parseNumero pt-BR", () => {
   it("parses comma decimal and thousand separators", () => {
     expect(parseNumero("1.234,56")).toBe(1234.56);
     expect(parseNumero("62,5")).toBe(62.5);
-    expect(parseNumero("1.234")).toBe(1234);
+    expect(parseNumero("3.088")).toBe(3.088);
+    expect(parseNumero("0.961")).toBe(0.961);
     expect(parseNumero("1234.56")).toBe(1234.56);
     expect(parseNumero("")).toBeNaN();
   });

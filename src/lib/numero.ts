@@ -1,4 +1,4 @@
-/** Parse pt-BR numeric input: "1.234,56", "1234,56", "1234.56", "1.234". */
+/** Parse pt-BR numeric input: "1.234,56", "1234,56", "1234.56", "3.088". */
 export function parseNumero(raw: string | number | null | undefined): number {
   if (typeof raw === "number") return raw;
   if (!raw) return NaN;
@@ -8,7 +8,6 @@ export function parseNumero(raw: string | number | null | undefined): number {
   const hasDot = s.includes(".");
   if (hasComma && hasDot) s = s.replace(/\./g, "").replace(",", ".");
   else if (hasComma) s = s.replace(",", ".");
-  else if (hasDot && /^-?\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, "");
   return Number(s);
 }
 
