@@ -51,6 +51,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const sessionPollRef = useRef<number | null>(null);
   const myTagRef = useRef<string>(getOrCreateSessionTag());
   const evictedRef = useRef(false);
+  const userRef = useRef<User | null>(null);
+  userRef.current = user;
 
   const loadUserData = async (uid: string) => {
     const [profileRes, rolesRes] = await Promise.all([
@@ -66,6 +68,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // Admins são isentos: podem logar em múltiplos dispositivos/navegadores.
   const checkSessionOwnership = async (uid: string) => {
     if (evictedRef.current) return;
+    // Validade vale para sessão já aberta também, inclusive admin.
+    const { data: validity } = await supabase
+      .from("profiles")
+      .select("is_active,expires_at")
+      .eq("id", uid)
+      .maybeSingle();
+    if (validity && (!validity.is_active || (validity.expires_at && new Date(validity.expires_at) < new Date()))) {
+      evictedRef.current = true;
+      toast.error("Acesso encerrado", {
+        description: validity.is_active ? "Sua conta expirou. Contate o administrador." : "Sua conta foi desativada. Contate o administrador.",
+      });
+      await supabase.auth.signOut();
+      return;
+    }
     // Verifica se é admin — se for, não aplica restrição de sessão única
     const { data: roleData } = await supabase
       .from("user_roles")
@@ -121,12 +137,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
     });
 
-    supabase.auth.getSession().then(({ data }) => {
+    supabase.auth.getSession().then(async ({ data }) => {
       setSession(data.session);
       setUser(data.session?.user ?? null);
       if (data.session?.user) {
         const uid = data.session.user.id;
-        loadUserData(uid);
+        await loadUserData(uid);
         checkSessionOwnership(uid);
         startSessionPolling(uid);
       }
@@ -135,7 +151,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     // Quando volta a focar a aba, revalida imediatamente
     const onFocus = () => {
-      const uid = user?.id;
+      const uid = userRef.current?.id;
       if (uid) checkSessionOwnership(uid);
     };
     window.addEventListener("focus", onFocus);

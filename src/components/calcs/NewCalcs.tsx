@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { parseNumero as num } from "@/lib/numero";
 import { Eraser, Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CalcShell } from "@/components/CalcShell";
@@ -12,7 +13,6 @@ import { useToast } from "@/hooks/use-toast";
 import { comando, squishStatus, afrAlvo, avancoIgnicao, fmt, clamp01 } from "@/lib/formulas";
 import { FUEL, MODAL } from "@/lib/data/honda";
 
-const num = (v: string) => parseFloat(v.replace(",", "."));
 
 // ============ COMANDO DE VÁLVULAS ============
 export function ComandoCalc({ onBack }: { onBack: () => void }) {
@@ -82,7 +82,7 @@ export function SquishCalc({ onBack }: { onBack: () => void }) {
 
   function calc() {
     const f = num(folga), t = num(taxa);
-    if (!f || !t) return toast({ title: "⚠️ Preencha folga e taxa", variant: "destructive" });
+    if (!(f >= 0) || !(t > 0)) return toast({ title: "⚠️ Preencha folga e taxa", variant: "destructive" });
     const res = squishStatus(f, t);
     setR({ ...res, folga: f });
     setLastResult({ tipo: "squish", dados: { folga: f, taxa: t, status: res.status } });
@@ -169,7 +169,7 @@ export function AvancoCalc({ onBack }: { onBack: () => void }) {
 
   function calc() {
     const t = num(taxa), rp = num(rpm);
-    if (!t || !rp) return toast({ title: "⚠️ Preencha taxa e RPM", variant: "destructive" });
+    if (!(t > 0) || !(rp > 0)) return toast({ title: "⚠️ Preencha taxa e RPM", variant: "destructive" });
     const v = avancoIgnicao(fuel, t, rp);
     setR(v);
     setLastResult({ tipo: "avanco", dados: { fuel, taxa: t, rpm: rp, avanco: +v.toFixed(1) } });

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { Suspense, lazy, useEffect, useRef, useState } from "react";
 import { BancoProvider } from "@/hooks/useBanco";
 import { ChainProvider } from "@/hooks/useChain";
 import { useFavorites } from "@/hooks/useFavorites";
@@ -12,9 +12,9 @@ import { TransmissaoCalc, CarburadorCalc } from "@/components/calcs/Transmission
 import { DutosCalc, ValvulasCalc, BicosCalc } from "@/components/calcs/IntakeCalcs";
 import { PotenciaCalc, EscapeCalc, PesoCalc } from "@/components/calcs/AdvancedCalcs";
 import { ComandoCalc, SquishCalc, AfrCalc, AvancoCalc } from "@/components/calcs/NewCalcs";
-import { BancoPage } from "@/components/BancoPage";
-import { GraficosPage } from "@/components/GraficosPage";
-import { ComparadorPage } from "@/components/ComparadorPage";
+const BancoPage = lazy(() => import("@/components/BancoPage").then((m) => ({ default: m.BancoPage })));
+const GraficosPage = lazy(() => import("@/components/GraficosPage").then((m) => ({ default: m.GraficosPage })));
+const ComparadorPage = lazy(() => import("@/components/ComparadorPage").then((m) => ({ default: m.ComparadorPage })));
 import { ExpirationBanner } from "@/components/ExpirationBanner";
 
 const CALC_MAP: Record<CalcId, React.ComponentType<{ onBack: () => void }>> = {
@@ -105,9 +105,11 @@ function IndexInner() {
               />
             )
         )}
-        {tab === "graficos" && <GraficosPage />}
-        {tab === "comparador" && <ComparadorPage />}
-        {tab === "banco" && <BancoPage />}
+        <Suspense fallback={<div className="p-6 text-center font-semibold">Carregando…</div>}>
+          {tab === "graficos" && <GraficosPage />}
+          {tab === "comparador" && <ComparadorPage />}
+          {tab === "banco" && <BancoPage />}
+        </Suspense>
       </main>
       <NavBar tab={tab} onChange={(t) => { setTab(t); if (t !== "calc") setCalc(null); }} />
     </div>

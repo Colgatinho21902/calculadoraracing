@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { parseNumero as num } from "@/lib/numero";
 import { Button } from "@/components/ui/button";
 import { CalcShell } from "@/components/CalcShell";
 import { NumberField } from "@/components/NumberField";
@@ -13,7 +14,6 @@ import { useToast } from "@/hooks/use-toast";
 import { SaveDialog } from "@/components/SaveDialog";
 
 // Pequeno utilitário para extrair número
-const num = (v: string) => parseFloat(v.replace(",", "."));
 
 // ============ CILINDRADA ============
 export function CilindradaCalc({ onBack }: { onBack: () => void }) {
@@ -29,7 +29,7 @@ export function CilindradaCalc({ onBack }: { onBack: () => void }) {
 
   function calc() {
     const dv = num(d), cv = num(c), nv = num(n) || 1;
-    if (!dv || !cv || dv <= 0 || cv <= 0) return toast({ title: "⚠️ Preencha diâmetro e curso", variant: "destructive" });
+    if (!(dv > 0) || !(cv > 0) || dv <= 0 || cv <= 0) return toast({ title: "⚠️ Preencha diâmetro e curso", variant: "destructive" });
     const vol = cilindrada(dv, cv, nv);
     const cc = Math.round(vol);
     const orig = motor?.cc ?? null;
@@ -96,7 +96,7 @@ export function TaxaCalc({ onBack }: { onBack: () => void }) {
 
   function calc() {
     const u = num(vCil), c = num(vCam);
-    if (!u || !c) return toast({ title: "⚠️ Preencha cilindrada e câmara", variant: "destructive" });
+    if (!(u > 0) || !(c > 0)) return toast({ title: "⚠️ Preencha cilindrada e câmara", variant: "destructive" });
     const tc = taxaCompressao(u, c);
     setResult({ tc });
     setLastResult({ tipo: "taxa", dados: { cilindrada: u, camara: c, taxa: +tc.toFixed(2) } });
@@ -159,7 +159,7 @@ export function VmpCalc({ onBack }: { onBack: () => void }) {
 
   function calc() {
     const cv = num(c), r = num(rpm);
-    if (!cv || !r) return toast({ title: "⚠️ Preencha curso e RPM", variant: "destructive" });
+    if (!(cv > 0) || !(r > 0)) return toast({ title: "⚠️ Preencha curso e RPM", variant: "destructive" });
     const v = vmp(cv, r);
     setResult({ v });
     setLastResult({ tipo: "vmp", dados: { curso: cv, rpm: r, vmp: +v.toFixed(2) } });
@@ -216,7 +216,7 @@ export function RlCalc({ onBack }: { onBack: () => void }) {
 
   function calc() {
     const cv = num(c), bv = num(b);
-    if (!cv || !bv) return toast({ title: "⚠️ Preencha curso e biela", variant: "destructive" });
+    if (!(cv > 0) || !(bv > 0)) return toast({ title: "⚠️ Preencha curso e biela", variant: "destructive" });
     const rl = relacaoRL(cv, bv);
     setResult({ rl });
     setLastResult({ tipo: "rl", dados: { curso: cv, biela: bv, rl: +rl.toFixed(3) } });

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { parseNumero as num } from "@/lib/numero";
 import { Eraser, Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CalcShell } from "@/components/CalcShell";
@@ -12,7 +13,6 @@ import { useToast } from "@/hooks/use-toast";
 import { diametroDutoMm, valvulasIdeais, bicosVazaoCcMin, fmt, clamp01 } from "@/lib/formulas";
 import { FUEL } from "@/lib/data/honda";
 
-const num = (v: string) => parseFloat(v.replace(",", "."));
 
 // ============ DUTOS ============
 export function DutosCalc({ onBack }: { onBack: () => void }) {
@@ -26,7 +26,7 @@ export function DutosCalc({ onBack }: { onBack: () => void }) {
 
   function calc() {
     const v = num(vAdm);
-    if (!v) return toast({ title: "⚠️ Preencha o diâmetro da válvula", variant: "destructive" });
+    if (!(v > 0)) return toast({ title: "⚠️ Preencha o diâmetro da válvula", variant: "destructive" });
     const d = diametroDutoMm(v);
     setR(d);
     setLastResult({ tipo: "dutos", dados: { valvula: v, duto: +d.toFixed(1) } });
@@ -75,7 +75,7 @@ export function ValvulasCalc({ onBack }: { onBack: () => void }) {
 
   function calc() {
     const dv = num(d);
-    if (!dv) return toast({ title: "⚠️ Preencha o diâmetro do cilindro", variant: "destructive" });
+    if (!(dv > 0)) return toast({ title: "⚠️ Preencha o diâmetro do cilindro", variant: "destructive" });
     const v = valvulasIdeais(dv, perfil, motor?.v ?? 2);
     setR(v);
     setLastResult({ tipo: "valvulas", dados: { cilindro: dv, perfil, valv: motor?.v ?? 2, adm: +v.adm.toFixed(1), esc: +v.esc.toFixed(1) } });
@@ -132,7 +132,7 @@ export function BicosCalc({ onBack }: { onBack: () => void }) {
 
   function calc() {
     const p = num(cv), n = num(nBicos) || 1, du = (num(duty) || 85) / 100, pr = num(pressao) || 3;
-    if (!p) return toast({ title: "⚠️ Preencha a potência", variant: "destructive" });
+    if (!(p > 0)) return toast({ title: "⚠️ Preencha a potência", variant: "destructive" });
     const v = bicosVazaoCcMin(p, fuel, n, du, pr);
     setR(v);
     setLastResult({ tipo: "bicos", dados: { cv: p, fuel, n, duty: +duty, pressao: pr, vazao: +v.toFixed(1) } });

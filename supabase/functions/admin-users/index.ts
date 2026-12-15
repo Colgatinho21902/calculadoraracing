@@ -3,11 +3,23 @@
 // Sempre valida que o chamador é admin antes de qualquer ação.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.74.0";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers":
-    "authorization, x-client-info, apikey, content-type",
-};
+const ALLOWED_ORIGINS = [
+  "https://calculadoraracing.vercel.app",
+  "https://calculadoraracing.lovable.app",
+  "http://localhost:8080",
+  "http://localhost:5173",
+];
+let corsHeaders: Record<string, string> = {};
+function setCors(req: Request) {
+  const origin = req.headers.get("origin") ?? "";
+  corsHeaders = {
+    "Access-Control-Allow-Origin": ALLOWED_ORIGINS.includes(origin) ? origin : ALLOWED_ORIGINS[0],
+    "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+    "Vary": "Origin",
+  };
+}
+const strongPassword = (p: unknown) =>
+  typeof p === "string" && /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/.test(p);
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_ROLE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -45,6 +57,7 @@ async function logEvent(
 }
 
 Deno.serve(async (req) => {
+  setCors(req);
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
   try {
@@ -72,6 +85,12 @@ Deno.serve(async (req) => {
       _role: "admin",
     });
     if (!isAdminData) return json({ error: "Acesso negado" }, 403);
+    const { data: callerProfile } = await admin
+      .from("profiles").select("is_active,expires_at").eq("id", callerId).maybeSingle();
+    if (!callerProfile?.is_active ||
+        (callerProfile.expires_at && new Date(callerProfile.expires_at) < new Date())) {
+      return json({ error: "Conta de administrador desativada ou expirada" }, 403);
+    }
 
     const ip =
       req.headers.get("x-forwarded-for")?.split(",")[0].trim() ??
@@ -85,8 +104,8 @@ Deno.serve(async (req) => {
     switch (action) {
       case "create_user": {
         const { username, password, display_name, is_admin, expires_at } = body;
-        if (!username || !password || password.length < 6) {
-          return json({ error: "Usuário e senha (mín. 6) obrigatórios" }, 400);
+        if (!/^[a-z0-9._-]{2,40}$/.test(String(username ?? "").trim().toLowerCase()) || !strongPassword(password)) {
+          return json({ error: "Usuário inválido ou senha fraca (8+, minúscula, maiúscula e número)" }, 400);
         }
         const { data, error } = await admin.auth.admin.createUser({
           email: usernameToEmail(username),
@@ -100,6 +119,19 @@ Deno.serve(async (req) => {
           },
         });
         if (error) return json({ error: error.message }, 400);
+        // Trigger ignores metadata for role/validity; set them server-side.
+        const cleanUsername = String(username).trim().toLowerCase();
+        await admin.from("profiles").upsert({
+          id: data.user!.id,
+          username: cleanUsername,
+          display_name: display_name || cleanUsername,
+          is_active: true,
+          expires_at: expires_at || null,
+        });
+        await admin.from("user_roles").upsert(
+          { user_id: data.user!.id, role: is_admin ? "admin" : "user" },
+          { onConflict: "user_id,role" },
+        );
         await logEvent(admin, {
           user_id: data.user!.id,
           username,
@@ -113,8 +145,8 @@ Deno.serve(async (req) => {
 
       case "reset_password": {
         const { user_id, new_password } = body;
-        if (!user_id || !new_password || new_password.length < 6) {
-          return json({ error: "Usuário e nova senha (mín. 6) obrigatórios" }, 400);
+        if (!user_id || !strongPassword(new_password)) {
+          return json({ error: "Nova senha fraca (8+, minúscula, maiúscula e número)" }, 400);
         }
         const { error } = await admin.auth.admin.updateUserById(user_id, {
           password: new_password,

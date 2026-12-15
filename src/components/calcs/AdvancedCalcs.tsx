@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { parseNumero as num } from "@/lib/numero";
 import { Eraser, Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CalcShell } from "@/components/CalcShell";
@@ -12,7 +13,6 @@ import { useToast } from "@/hooks/use-toast";
 import { potenciaEstimadaCv, escape as calcEscape, pesoPotencia, fmt, clamp01 } from "@/lib/formulas";
 import { FUEL } from "@/lib/data/honda";
 
-const num = (v: string) => parseFloat(v.replace(",", "."));
 
 // ============ POTÊNCIA ESTIMADA ============
 export function PotenciaCalc({ onBack }: { onBack: () => void }) {
@@ -28,7 +28,7 @@ export function PotenciaCalc({ onBack }: { onBack: () => void }) {
 
   function calc() {
     const c = num(cc), rp = num(rpm), t = num(taxa);
-    if (!c || !rp || !t) return toast({ title: "⚠️ Preencha todos os campos", variant: "destructive" });
+    if (!(c > 0) || !(rp > 0) || !(t > 0)) return toast({ title: "⚠️ Preencha todos os campos", variant: "destructive" });
     const cv = potenciaEstimadaCv({ cilindradaCc: c, rpm: rp, modal, fuel, taxa: t, valv: motor?.v, arref: motor?.arref });
     setR(cv);
     setLastResult({ tipo: "potencia", dados: { cc: c, rpm: rp, taxa: t, modal, fuel, cv: +cv.toFixed(1) } });
@@ -87,7 +87,7 @@ export function EscapeCalc({ onBack }: { onBack: () => void }) {
 
   function calc() {
     const c = num(cc), rp = num(rpm);
-    if (!c || !rp) return toast({ title: "⚠️ Preencha cilindrada e RPM", variant: "destructive" });
+    if (!(c > 0) || !(rp > 0)) return toast({ title: "⚠️ Preencha cilindrada e RPM", variant: "destructive" });
     const e = calcEscape(c, rp);
     setR(e);
     setLastResult({ tipo: "escape", dados: { cc: c, rpm: rp, dia: +e.diaMm.toFixed(1), comp: +e.lIdealMm.toFixed(0) } });
@@ -134,7 +134,7 @@ export function PesoCalc({ onBack }: { onBack: () => void }) {
 
   function calc() {
     const k = num(kg), c = num(cv);
-    if (!k || !c) return toast({ title: "⚠️ Preencha peso e potência", variant: "destructive" });
+    if (!(k > 0) || !(c > 0)) return toast({ title: "⚠️ Preencha peso e potência", variant: "destructive" });
     const rel = pesoPotencia(k, c);
     setR(rel);
     setLastResult({ tipo: "peso", dados: { kg: k, cv: c, relacao: +rel.toFixed(2) } });

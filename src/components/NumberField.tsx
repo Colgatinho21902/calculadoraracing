@@ -84,9 +84,11 @@ export const NumberField = forwardRef<HTMLInputElement, Props>(function NumberFi
       </label>
 
       {showSuggestion && chainEntry && chainKey && (
-        <button
-          type="button"
+        <div
+          role="button"
+          tabIndex={0}
           onClick={applyChain}
+          onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); applyChain(); } }}
           className="mb-1.5 flex w-full items-center justify-between gap-2 rounded-2xl border border-dashed border-primary/40 bg-primary/5 px-3 py-2 text-left text-[11px] font-semibold text-primary transition-all hover:bg-primary/10 active:scale-[0.99]"
         >
           <span className="flex items-center gap-1.5">
@@ -104,12 +106,12 @@ export const NumberField = forwardRef<HTMLInputElement, Props>(function NumberFi
           >
             <X className="size-3" />
           </button>
-        </button>
+        </div>
       )}
 
       <input
         ref={ref}
-        type="number"
+        type="text"
         inputMode="decimal"
         autoComplete="off"
         value={value}

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { parseNumero as num } from "@/lib/numero";
 import { Eraser, Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CalcShell } from "@/components/CalcShell";
@@ -13,7 +14,6 @@ import { velocidadeKmh, diametroVenturiMm, fmt, clamp01 } from "@/lib/formulas";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 
-const num = (v: string) => parseFloat(v.replace(",", "."));
 
 // ============ TRANSMISSÃO ============
 export function TransmissaoCalc({ onBack }: { onBack: () => void }) {
@@ -96,9 +96,9 @@ export function TransmissaoCalc({ onBack }: { onBack: () => void }) {
 
   function calcVel() {
     const c = num(coroa), p = num(pinhao), f = num(fp), r = num(rm), rp = num(rpm);
-    if (!c || !p || !f || !r || !rp || !pneuKey) return toast({ title: "⚠️ Preencha todos os campos", variant: "destructive" });
+    if (!(c > 0) || !(p > 0) || !(f > 0) || !(r > 0) || !(rp > 0) || !pneuKey) return toast({ title: "⚠️ Preencha todos os campos", variant: "destructive" });
     const d = diaEfetivo();
-    if (!d) return toast({ title: "⚠️ Preencha o pneu corretamente", variant: "destructive" });
+    if (!(d > 0)) return toast({ title: "⚠️ Preencha o pneu corretamente", variant: "destructive" });
     if (!pneuValido) return toast({ title: "⚠️ Ø do pneu fora do realista (400–800 mm)", variant: "destructive" });
     const v = velocidadeKmh({ rpm: rp, diaPneuMm: d, fp: f, rm: r, coroa: c, pinhao: p });
     setVel(v);
@@ -108,7 +108,7 @@ export function TransmissaoCalc({ onBack }: { onBack: () => void }) {
 
   function calcCp() {
     const c = num(cpC), p = num(cpP);
-    if (!c || !p) return toast({ title: "⚠️ Preencha coroa e pinhão", variant: "destructive" });
+    if (!(c > 0) || !(p > 0)) return toast({ title: "⚠️ Preencha coroa e pinhão", variant: "destructive" });
     const rel = c / p;
     setCpRel(rel);
     setLastResult({ tipo: "cp", dados: { coroa: c, pinhao: p, relacao: +rel.toFixed(3) } });
@@ -357,7 +357,7 @@ export function CarburadorCalc({ onBack }: { onBack: () => void }) {
 
   function calc() {
     const c = num(cc), r = num(rpm);
-    if (!c || !r) return toast({ title: "⚠️ Preencha cilindrada e RPM", variant: "destructive" });
+    if (!(c > 0) || !(r > 0)) return toast({ title: "⚠️ Preencha cilindrada e RPM", variant: "destructive" });
     const d = diametroVenturiMm(c, r, modal);
     setResult(d);
     setLastResult({ tipo: "carburador", dados: { tipo, cilindrada: c, rpm: r, venturi: +d.toFixed(1) } });

@@ -320,9 +320,10 @@ function UserDialog({
   const [saving, setSaving] = useState(false);
 
   const save = async () => {
-    if (!username.trim()) return toast.error("Informe o usuário");
-    if (isNew && password.length < 6)
-      return toast.error("Senha precisa ter ao menos 6 caracteres");
+    if (!/^[a-z0-9._-]{2,40}$/.test(username.trim().toLowerCase()))
+      return toast.error("Usuário inválido: use letras minúsculas, números, ponto, hífen ou underline (2-40).");
+    if (isNew && !/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/.test(password))
+      return toast.error("Senha precisa ter 8+ caracteres com minúscula, maiúscula e número");
 
     setSaving(true);
     try {
@@ -332,7 +333,7 @@ function UserDialog({
           password,
           display_name: displayName || username,
           is_admin: isAdmin,
-          expires_at: expiresAt ? new Date(expiresAt).toISOString() : "",
+          expires_at: expiresAt ? new Date(`${expiresAt}T23:59:59`).toISOString() : "",
         });
         toast.success("Usuário criado");
       } else if (row) {
@@ -340,20 +341,24 @@ function UserDialog({
           .from("profiles")
           .update({
             display_name: displayName || username,
-            expires_at: expiresAt ? new Date(expiresAt).toISOString() : null,
+            expires_at: expiresAt ? new Date(`${expiresAt}T23:59:59`).toISOString() : null,
           })
           .eq("id", row.id);
         if (error) throw error;
 
         if (isAdmin !== row.is_admin) {
           if (isAdmin) {
-            await supabase.from("user_roles").insert({ user_id: row.id, role: "admin" });
+            const { error: roleError } = await supabase.from("user_roles").insert({ user_id: row.id, role: "admin" });
+            if (roleError) throw roleError;
           } else {
-            await supabase
+            const { count } = await supabase.from("user_roles").select("*", { count: "exact", head: true }).eq("role", "admin");
+            if ((count ?? 0) <= 1) throw new Error("Não é possível remover o último administrador.");
+            const { error: roleError } = await supabase
               .from("user_roles")
               .delete()
               .eq("user_id", row.id)
               .eq("role", "admin");
+            if (roleError) throw roleError;
           }
         }
         toast.success("Usuário atualizado");
@@ -377,7 +382,7 @@ function UserDialog({
           autoCapitalize="none"
         />
         {isNew && (
-          <DField label="Senha (mín. 6)" type="password" value={password} onChange={setPassword} />
+          <DField label="Senha (8+, maiúscula, minúscula e número)" type="password" value={password} onChange={setPassword} />
         )}
         <DField label="Nome para exibição" value={displayName} onChange={setDisplayName} />
         <DField label="Validade (opcional)" type="date" value={expiresAt} onChange={setExpiresAt} />
@@ -414,13 +419,16 @@ function ResetPasswordDialog({
 
   const generate = () => {
     const chars = "ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789";
+    const bytes = new Uint32Array(12);
+    crypto.getRandomValues(bytes);
     let p = "";
-    for (let i = 0; i < 10; i++) p += chars[Math.floor(Math.random() * chars.length)];
+    for (let i = 0; i < 12; i++) p += chars[bytes[i] % chars.length];
+    p += "A1";
     setPassword(p);
   };
 
   const save = async () => {
-    if (password.length < 6) return toast.error("Senha precisa ter ao menos 6 caracteres");
+    if (!/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/.test(password)) return toast.error("Senha precisa ter 8+ caracteres com minúscula, maiúscula e número");
     setSaving(true);
     try {
       await callAdmin("reset_password", { user_id: row.id, new_password: password });
@@ -436,7 +444,7 @@ function ResetPasswordDialog({
   return (
     <Modal title={`Resetar senha — ${row.username}`} onClose={onClose}>
       <div className="space-y-3">
-        <DField label="Nova senha" value={password} onChange={setPassword} />
+        <DField label="Nova senha" type="text" value={password} onChange={setPassword} />
         <button
           type="button"
           onClick={generate}

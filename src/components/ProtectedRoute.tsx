@@ -8,7 +8,7 @@ export function ProtectedRoute({
   children: React.ReactNode;
   adminOnly?: boolean;
 }) {
-  const { user, isAdmin, loading } = useAuth();
+  const { user, profile, isAdmin, loading } = useAuth();
 
   if (loading) {
     return (
@@ -19,6 +19,9 @@ export function ProtectedRoute({
   }
 
   if (!user) return <Navigate to="/login" replace />;
+  if (profile && (!profile.is_active || (profile.expires_at && new Date(profile.expires_at) < new Date()))) {
+    return <Navigate to="/login" replace />;
+  }
   if (adminOnly && !isAdmin) return <Navigate to="/" replace />;
 
   return <>{children}</>;
