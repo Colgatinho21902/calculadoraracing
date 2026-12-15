@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Cog, Flame, MoveVertical, Link as LinkIcon, Zap, Wind, Waves, Wrench, Syringe, TrendingUp, Gauge as GaugeIcon, Scale, Timer, Layers, Droplets, Sparkles, ChevronDown, Search, Star, Clock, X } from "lucide-react";
+import { Cog, Flame, MoveVertical, Link as LinkIcon, Zap, Wind, Waves, Wrench, Syringe, TrendingUp, Gauge as GaugeIcon, Scale, Timer, Layers, Droplets, Sparkles, Search, Star, Clock, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useFavorites } from "@/hooks/useFavorites";
 
@@ -8,25 +8,25 @@ export type CalcId =
   | "dutos" | "valvulas" | "bicos" | "potencia" | "escape" | "peso"
   | "comando" | "squish" | "afr" | "avanco";
 
-type CalcItem = { id: CalcId; name: string; tag: string; Icon: typeof Cog; isNew?: boolean };
+type CalcItem = { id: CalcId; name: string; tag: string; desc: string; Icon: typeof Cog; isNew?: boolean };
 
 export const CALCS: CalcItem[] = [
-  { id: "cilindrada",  name: "Cilindrada",   tag: "Volume",     Icon: Cog },
-  { id: "taxa",        name: "Taxa Comp.",   tag: "Pressão",    Icon: Flame },
-  { id: "vmp",         name: "VMP",          tag: "Velocidade", Icon: MoveVertical },
-  { id: "rl",          name: "R/L Biela",    tag: "Geometria",  Icon: LinkIcon },
-  { id: "transmissao", name: "Transmissão",  tag: "Relação",    Icon: Zap },
-  { id: "carburador",  name: "Carb / TBI",   tag: "Mistura",    Icon: Wind },
-  { id: "dutos",       name: "Dutos",        tag: "Fluxo",      Icon: Waves },
-  { id: "valvulas",    name: "Válvulas",     tag: "Válvula",    Icon: Wrench },
-  { id: "bicos",       name: "Bicos Inj.",   tag: "Injeção",    Icon: Syringe },
-  { id: "potencia",    name: "Potência",     tag: "Potência",   Icon: TrendingUp },
-  { id: "escape",      name: "Escape",       tag: "Escape",     Icon: GaugeIcon },
-  { id: "peso",        name: "Peso / Pot.",  tag: "P/Peso",     Icon: Scale },
-  { id: "comando",     name: "Comando",      tag: "Came",       Icon: Timer,    isNew: true },
-  { id: "squish",      name: "Squish",       tag: "Folga",      Icon: Layers,   isNew: true },
-  { id: "afr",         name: "AFR Alvo",     tag: "Mistura λ",  Icon: Droplets, isNew: true },
-  { id: "avanco",      name: "Avanço Ign.",  tag: "Ignição",    Icon: Sparkles, isNew: true },
+  { id: "cilindrada",  name: "Cilindrada",   tag: "Volume",     Icon: Cog, desc: "Ø × curso → cc" },
+  { id: "taxa",        name: "Taxa Comp.",   tag: "Pressão",    Icon: Flame, desc: "Câmara e compressão" },
+  { id: "vmp",         name: "VMP",          tag: "Velocidade", Icon: MoveVertical, desc: "Velocidade do pistão" },
+  { id: "rl",          name: "R/L Biela",    tag: "Geometria",  Icon: LinkIcon, desc: "Curso × biela" },
+  { id: "transmissao", name: "Transmissão",  tag: "Relação",    Icon: Zap, desc: "Coroa, pinhão e velocidade" },
+  { id: "carburador",  name: "Carb / TBI",   tag: "Mistura",    Icon: Wind, desc: "Ø do venturi / TBI" },
+  { id: "dutos",       name: "Dutos",        tag: "Fluxo",      Icon: Waves, desc: "Ø do duto de admissão" },
+  { id: "valvulas",    name: "Válvulas",     tag: "Válvula",    Icon: Wrench, desc: "Ø ideal adm/esc" },
+  { id: "bicos",       name: "Bicos Inj.",   tag: "Injeção",    Icon: Syringe, desc: "Vazão cc/min" },
+  { id: "potencia",    name: "Potência",     tag: "Potência",   Icon: TrendingUp, desc: "Estimativa em CV" },
+  { id: "escape",      name: "Escape",       tag: "Escape",     Icon: GaugeIcon, desc: "Ø e comprimento" },
+  { id: "peso",        name: "Peso / Pot.",  tag: "P/Peso",     Icon: Scale, desc: "Kg por CV" },
+  { id: "comando",     name: "Comando",      tag: "Came",       Icon: Timer,    isNew: true, desc: "Duração, LSA e overlap" },
+  { id: "squish",      name: "Squish",       tag: "Folga",      Icon: Layers,   isNew: true, desc: "Folga pistão/cabeçote" },
+  { id: "afr",         name: "AFR Alvo",     tag: "Mistura λ",  Icon: Droplets, isNew: true, desc: "Mistura alvo λ" },
+  { id: "avanco",      name: "Avanço Ign.",  tag: "Ignição",    Icon: Sparkles, isNew: true, desc: "Graus de ignição" },
 ];
 
 type Group = { id: string; title: string; subtitle: string; ids: CalcId[] };
@@ -48,14 +48,14 @@ type Props = {
 };
 
 export function CalcGrid({ active, onOpen, searchQuery = "", onClearSearch }: Props) {
-  const [openId, setOpenId] = useState<string>("motor");
-  const { favs, recents, toggleFav, isFav } = useFavorites();
+    const { favs, recents, toggleFav, isFav } = useFavorites();
 
-  const q = searchQuery.trim().toLowerCase();
+  const norm = (t: string) => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  const q = norm(searchQuery.trim());
   const filtered = useMemo(() => {
     if (!q) return null;
     return CALCS.filter((c) =>
-      c.name.toLowerCase().includes(q) || c.tag.toLowerCase().includes(q) || c.id.includes(q)
+      norm(c.name).includes(q) || norm(c.tag).includes(q) || norm(c.desc).includes(q) || c.id.includes(q)
     );
   }, [q]);
 
@@ -119,7 +119,7 @@ export function CalcGrid({ active, onOpen, searchQuery = "", onClearSearch }: Pr
                 Calculadoras
               </h2>
               <p className="mt-0.5 text-[11px] text-text-dim">
-                Toque numa categoria para abrir
+                16 ferramentas · Honda até 400cc
               </p>
             </div>
             <span className="text-[11px] font-semibold text-text-dim">
@@ -127,54 +127,17 @@ export function CalcGrid({ active, onOpen, searchQuery = "", onClearSearch }: Pr
             </span>
           </div>
 
-          <div className="space-y-2.5">
+          <div className="space-y-6">
             {GROUPS.map((g) => {
-              const isOpen = openId === g.id;
               const items = g.ids.map((id) => CALC_BY_ID[id]);
-              const hasNew = items.some((i) => i.isNew);
               return (
-                <div key={g.id} className="overflow-hidden rounded-3xl bg-bg-elev-1 shadow-soft">
-                  <button
-                    type="button"
-                    onClick={() => setOpenId(isOpen ? "" : g.id)}
-                    className="flex w-full items-center gap-3 px-4 py-3.5 text-left active:scale-[0.99] transition"
-                  >
-                    <div className="flex-1">
-                      <div className="flex items-center gap-2">
-                        <h3 className="text-[14px] font-bold tracking-tight text-foreground">
-                          {g.title}
-                        </h3>
-                        {hasNew && (
-                          <span className="rounded-full bg-primary/15 px-1.5 py-0.5 text-[9px] font-black uppercase tracking-wider text-primary">
-                            Novo
-                          </span>
-                        )}
-                      </div>
-                      <p className="mt-0.5 text-[11px] text-text-dim">
-                        {g.subtitle} · {items.length}
-                      </p>
-                    </div>
-                    <ChevronDown
-                      className={cn(
-                        "size-[18px] text-text-muted transition-transform duration-300",
-                        isOpen && "rotate-180 text-primary"
-                      )}
-                    />
-                  </button>
-
-                  <div
-                    className={cn(
-                      "grid transition-all duration-300 ease-out",
-                      isOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
-                    )}
-                  >
-                    <div className="overflow-hidden">
-                      <div className="px-3 pb-3">
-                        <CalcCardsGrid items={items} active={active} onOpen={onOpen} isFav={isFav} toggleFav={toggleFav} compact />
-                      </div>
-                    </div>
+                <section key={g.id} aria-label={g.title}>
+                  <div className="mb-2.5 flex items-baseline justify-between px-1">
+                    <h3 className="text-[15px] font-extrabold tracking-tight text-foreground">{g.title}</h3>
+                    <span className="text-[11px] font-semibold text-text-dim">{g.subtitle}</span>
                   </div>
-                </div>
+                  <CalcCardsGrid items={items} active={active} onOpen={onOpen} isFav={isFav} toggleFav={toggleFav} />
+                </section>
               );
             })}
           </div>
@@ -192,7 +155,7 @@ function CalcCardsGrid({
 }) {
   return (
     <div className={cn("grid grid-cols-2", compact ? "gap-2.5" : "gap-3")}>
-      {items.map(({ id, name, tag, Icon, isNew }) => {
+      {items.map(({ id, name, tag, desc, Icon, isNew }) => {
         const isActive = active === id;
         const fav = isFav(id);
         return (
@@ -201,7 +164,7 @@ function CalcCardsGrid({
               type="button"
               onClick={() => onOpen(id)}
               className={cn(
-                "group relative flex w-full flex-col rounded-2xl bg-bg-elev-2 p-3 text-left transition-all active:scale-[0.97]",
+                "group relative flex min-h-[118px] w-full flex-col rounded-2xl bg-bg-elev-2 p-3.5 text-left transition-all active:scale-[0.97]",
                 compact ? "" : "p-4 rounded-3xl bg-bg-elev-1 shadow-soft",
                 isActive ? "ring-1 ring-primary" : "hover:bg-bg-elev-2/70"
               )}
@@ -224,6 +187,7 @@ function CalcCardsGrid({
               )}>
                 {name}
               </h4>
+              <span className="mt-1 text-[11px] leading-snug text-text-dim">{desc}</span>
               {isNew && (
                 <span className={cn(
                   "absolute rounded-full bg-primary",

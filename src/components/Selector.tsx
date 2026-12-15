@@ -1,6 +1,6 @@
 import { forwardRef, useState } from "react";
 import { Bookmark, BookmarkPlus, Check, Trash2, X } from "lucide-react";
-import { FUEL, HONDA, MODAL, MODELOS_HONDA, MODELOS_YAMAHA, type FuelKey, type ModalKey } from "@/lib/data/honda";
+import { FUEL, HONDA, MODAL, MODELOS_HONDA, type FuelKey, type ModalKey } from "@/lib/data/honda";
 import { useSetup } from "@/hooks/useSetup";
 import { useSetupPresets } from "@/hooks/useSetupPresets";
 import { cn } from "@/lib/utils";
@@ -177,17 +177,9 @@ export function Selector() {
               </SelectItem>
               <SelectGroup>
                 <SelectLabel className="px-3 pt-3 pb-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-primary">
-                  Honda
+                  Honda até 400cc
                 </SelectLabel>
                 {MODELOS_HONDA.map((k) => (
-                  <ModelItem key={k} k={k} />
-                ))}
-              </SelectGroup>
-              <SelectGroup>
-                <SelectLabel className="px-3 pt-3 pb-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-primary">
-                  Yamaha
-                </SelectLabel>
-                {MODELOS_YAMAHA.map((k) => (
                   <ModelItem key={k} k={k} />
                 ))}
               </SelectGroup>

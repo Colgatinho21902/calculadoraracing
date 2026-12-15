@@ -1,11 +1,11 @@
-// Banco de motores Honda + Yamaha (Brasil) — dados de fábrica
+// Banco de motores Honda até 400cc (Brasil) — dados de fábrica
 // d=Ø pistão (mm), c=curso (mm), cc=cilindrada, tc=taxa compressão,
 // b=biela (mm), cv=potência (CV), rpc=RPM pico, tq=torque (kgf.m), rtq=RPM torque,
 // al=alimentação, m=marchas, fp=relação primária, cb=relações de cada marcha,
 // co=coroa, pi=pinhão, v=válvulas, arref=arrefecimento, marca
 
 export type Arref = "ar" | "agua" | "oleo";
-export type Marca = "Honda" | "Yamaha";
+export type Marca = "Honda";
 
 export type MotorData = {
   marca: Marca;
@@ -53,28 +53,18 @@ export const HONDA: Record<string, MotorData> = {
   "CB 250F Twister":{ marca:"Honda", arref:"ar",   v:4, d:71.0, c:63.0,  cc:249.5, tc:11.0, b:118,   cv:22.6, rpc:8500, tq:2.28, rtq:6500, al:"Injeção PGM-FI", m:6, fp:3.090, cb:{1:3.000,2:1.933,3:1.444,4:1.120,5:0.912,6:0.769}, co:40, pi:14, grupo:"4v" },
   "XRE 300":        { marca:"Honda", arref:"oleo", v:4, d:79.0, c:59.5,  cc:291.6, tc:9.0,  b:120,   cv:25.4, rpc:7500, tq:2.76, rtq:6000, al:"Injeção PGM-FI", m:5, fp:3.090, cb:{1:3.000,2:1.933,3:1.444,4:1.120,5:0.912}, co:40, pi:14, grupo:"4v" },
   "CB 300R":        { marca:"Honda", arref:"oleo", v:4, d:76.0, c:63.0,  cc:286.0, tc:10.7, b:120,   cv:25.4, rpc:7500, tq:2.74, rtq:6000, al:"Injeção PGM-FI", m:5, fp:3.090, cb:{1:3.000,2:1.933,3:1.444,4:1.120,5:0.912}, co:40, pi:14, grupo:"4v" },
-  "CB 500F":        { marca:"Honda", arref:"agua", v:4, d:67.0, c:66.8,  cc:471.0, tc:10.7, b:115,   cv:50.0, rpc:8600, tq:4.36, rtq:6500, al:"Injeção PGM-FI", m:6, fp:2.029, cb:{1:2.733,2:1.857,3:1.473,4:1.217,5:1.058,6:0.939}, co:41, pi:15, grupo:"4v" },
 
-  // ───── Yamaha 2V ─────
-  "Factor 125":     { marca:"Yamaha", arref:"ar",   v:2, d:54.0, c:54.0,  cc:123.7, tc:9.5,  b:96,    cv:11.0, rpc:7500, tq:1.04, rtq:6000, al:"Injeção",        m:5, fp:3.409, cb:{1:2.833,2:1.875,3:1.368,4:1.043,5:0.870}, co:42, pi:14, grupo:"2v" },
-  "Factor 150":     { marca:"Yamaha", arref:"ar",   v:2, d:57.4, c:57.9,  cc:149.0, tc:9.5,  b:96,    cv:12.7, rpc:7500, tq:1.36, rtq:6000, al:"Injeção Blueflex",m:5,fp:3.409, cb:{1:2.833,2:1.875,3:1.368,4:1.043,5:0.870}, co:42, pi:14, grupo:"2v" },
-  "YBR 125":        { marca:"Yamaha", arref:"ar",   v:2, d:54.0, c:54.0,  cc:123.7, tc:9.5,  b:96,    cv:11.0, rpc:7500, tq:1.04, rtq:6000, al:"Carburador",     m:5, fp:3.409, cb:{1:2.833,2:1.875,3:1.368,4:1.043,5:0.870}, co:42, pi:14, grupo:"2v" },
-  "Crosser 150":    { marca:"Yamaha", arref:"ar",   v:2, d:57.4, c:57.9,  cc:149.0, tc:9.5,  b:96,    cv:12.4, rpc:7500, tq:1.34, rtq:6000, al:"Injeção Blueflex",m:5,fp:3.409, cb:{1:2.833,2:1.875,3:1.368,4:1.043,5:0.870}, co:50, pi:14, grupo:"2v" },
-
-  // ───── Yamaha 4V ─────
-  "Fazer 150":      { marca:"Yamaha", arref:"ar",   v:4, d:57.4, c:57.9,  cc:149.0, tc:11.0, b:96,    cv:12.6, rpc:7500, tq:1.36, rtq:6000, al:"Injeção Blueflex",m:5,fp:3.409, cb:{1:2.833,2:1.875,3:1.368,4:1.043,5:0.870}, co:48, pi:14, grupo:"4v" },
-  "Fazer 250":      { marca:"Yamaha", arref:"ar",   v:4, d:74.0, c:58.0,  cc:249.0, tc:9.8,  b:108,   cv:21.0, rpc:7500, tq:2.06, rtq:6000, al:"Injeção Blueflex",m:5,fp:3.090, cb:{1:2.733,2:1.733,3:1.313,4:1.045,5:0.875}, co:45, pi:14, grupo:"4v" },
-  "Lander 250":     { marca:"Yamaha", arref:"ar",   v:4, d:74.0, c:58.0,  cc:249.0, tc:9.8,  b:108,   cv:21.0, rpc:7500, tq:2.06, rtq:6000, al:"Injeção Blueflex",m:5,fp:3.090, cb:{1:2.733,2:1.733,3:1.313,4:1.045,5:0.875}, co:45, pi:14, grupo:"4v" },
-  "MT-03":          { marca:"Yamaha", arref:"agua", v:4, d:68.0, c:44.1,  cc:321.0, tc:11.2, b:101,   cv:42.0, rpc:10750,tq:3.0,  rtq:9000, al:"Injeção FI",     m:6, fp:2.115, cb:{1:2.667,2:2.000,3:1.619,4:1.381,5:1.190,6:1.037}, co:42, pi:14, grupo:"4v" },
-  "MT-07":          { marca:"Yamaha", arref:"agua", v:4, d:80.0, c:68.6,  cc:689.0, tc:11.5, b:108,   cv:73.4, rpc:9000, tq:6.83, rtq:6500, al:"Injeção FI",     m:6, fp:1.925, cb:{1:2.846,2:2.125,3:1.632,4:1.300,5:1.091,6:0.964}, co:43, pi:16, grupo:"4v" },
-  "XTZ 250 Lander": { marca:"Yamaha", arref:"ar",   v:4, d:74.0, c:58.0,  cc:249.0, tc:9.8,  b:108,   cv:21.0, rpc:7500, tq:2.06, rtq:6000, al:"Injeção Blueflex",m:5,fp:3.090, cb:{1:2.733,2:1.733,3:1.313,4:1.045,5:0.875}, co:45, pi:14, grupo:"4v" },
+  "CB 300F Twister":{ marca:"Honda", arref:"oleo", v:4, d:77.0, c:63.0,  cc:293.5, tc:11.0, b:120,   cv:24.5, rpc:7500, tq:2.67, rtq:5500, al:"Injeção PGM-FI", m:6, fp:3.090, cb:{1:3.000,2:1.933,3:1.444,4:1.120,5:0.912,6:0.769}, co:40, pi:14, grupo:"4v" },
+  "Sahara 300":     { marca:"Honda", arref:"oleo", v:4, d:77.0, c:63.0,  cc:293.5, tc:11.0, b:120,   cv:25.2, rpc:7500, tq:2.74, rtq:5750, al:"Injeção PGM-FI", m:6, fp:3.090, cb:{1:3.000,2:1.933,3:1.444,4:1.120,5:0.912,6:0.769}, co:40, pi:14, grupo:"4v" },
+  "XR 250 Tornado": { marca:"Honda", arref:"ar",   v:4, d:73.0, c:59.5,  cc:249.0, tc:10.5, b:116,   cv:23.0, rpc:8000, tq:2.40, rtq:6000, al:"Carburador",     m:6, fp:3.090, cb:{1:3.000,2:1.933,3:1.444,4:1.120,5:0.912,6:0.769}, co:48, pi:13, grupo:"4v" },
+  "CRF 250F":       { marca:"Honda", arref:"ar",   v:4, d:71.0, c:63.0,  cc:249.6, tc:9.3,  b:118,   cv:22.2, rpc:7500, tq:2.29, rtq:6000, al:"Injeção PGM-FI", m:5, fp:3.090, cb:{1:3.000,2:1.933,3:1.444,4:1.120,5:0.912}, co:48, pi:13, grupo:"4v" },
+  "NX 200":         { marca:"Honda", arref:"ar",   v:4, d:63.5, c:62.2,  cc:196.9, tc:9.5,  b:110,   cv:18.0, rpc:8500, tq:1.70, rtq:7000, al:"Carburador",     m:6, fp:3.090, cb:{1:3.000,2:1.933,3:1.444,4:1.120,5:0.912,6:0.769}, co:43, pi:13, grupo:"4v" },
 };
 
 export const MODELOS_2V = Object.entries(HONDA).filter(([, m]) => m.grupo === "2v").map(([k]) => k);
 export const MODELOS_4V = Object.entries(HONDA).filter(([, m]) => m.grupo === "4v").map(([k]) => k);
 
 export const MODELOS_HONDA = Object.entries(HONDA).filter(([, m]) => m.marca === "Honda").map(([k]) => k);
-export const MODELOS_YAMAHA = Object.entries(HONDA).filter(([, m]) => m.marca === "Yamaha").map(([k]) => k);
 
 // ────────── Pneus ──────────
 // Fórmula ISO (métrica): Ø_mm = aro_pol × 25.4 + 2 × (largura_mm × perfil/100)
