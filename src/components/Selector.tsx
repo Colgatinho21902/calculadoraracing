@@ -180,8 +180,8 @@ export function Selector() {
               <SelectValue>
                 <span className="flex items-center gap-2 truncate">
                   <Fuel className="size-4 shrink-0 text-primary" />
-                  <span className="truncate">{FUEL[fuel].label}</span>
-                  <span className="num-mono text-[10px] font-bold text-primary">{FUEL[fuel].oct}RON</span>
+                  <span className="truncate">{FUEL[fuel].label.split(" ")[0]}</span>
+                  
                 </span>
               </SelectValue>
             </SelectTrigger>
