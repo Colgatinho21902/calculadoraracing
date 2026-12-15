@@ -1,5 +1,5 @@
 import { forwardRef, useState } from "react";
-import { Bookmark, BookmarkPlus, Check, Trash2, X } from "lucide-react";
+import { Bookmark, BookmarkPlus, Check, Flag, Fuel, Trash2, X } from "lucide-react";
 import { FUEL, HONDA, MODAL, MODELOS_HONDA, type FuelKey, type ModalKey } from "@/lib/data/honda";
 import { useSetup } from "@/hooks/useSetup";
 import { useSetupPresets } from "@/hooks/useSetupPresets";
@@ -138,22 +138,13 @@ export function Selector() {
 
       {/* === MOTO === */}
       <section className="space-y-2">
-        <div className="flex items-center justify-between px-1">
-          <span className="text-[11px] font-semibold uppercase tracking-wider text-text-dim">
-            Sua moto
-          </span>
-          {motor && (
-            <span className="flex items-center gap-1.5 text-[11px] font-semibold text-primary">
-              <span className="size-1.5 rounded-full bg-primary neon-dot" />
-              Configurada
+        <div className="rounded-[28px] border border-primary/60 bg-bg-elev-1 px-5 py-4 shadow-[0_0_28px_-8px_hsl(var(--primary)/0.5)]">
+          <div className="flex items-center justify-between">
+            <span className="rounded-full bg-primary px-3 py-1 text-[12px] font-extrabold text-primary-foreground">
+              Sua Moto
             </span>
-          )}
-        </div>
-
-        <div className={cn(
-          "rounded-3xl bg-bg-elev-1 px-4 py-3 shadow-soft transition-all",
-          motor ? "ring-1 ring-primary/40" : ""
-        )}>
+            <span className="flex gap-1"><span className="size-1.5 rounded-full bg-primary"/><span className="size-1.5 rounded-full bg-primary"/><span className="size-1.5 rounded-full bg-primary"/></span>
+          </div>
           <div className="flex items-baseline justify-between gap-2">
             <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-text-dim">
               {motor ? motor.marca : "Marca"}
@@ -166,7 +157,7 @@ export function Selector() {
           </div>
           <Select value={modelo || "__none__"} onValueChange={(v) => setModelo(v === "__none__" ? "" : v)}>
             <SelectTrigger
-              className="mt-1 h-9 w-full truncate border-0 bg-transparent p-0 text-[17px] font-extrabold tracking-tight text-foreground focus:ring-0 focus:ring-offset-0 [&>svg]:text-primary [&>svg]:opacity-100 [&>svg]:size-5"
+              className="mt-1 h-11 w-full truncate border-0 bg-transparent p-0 text-[28px] font-extrabold tracking-tight text-foreground focus:ring-0 focus:ring-offset-0 [&>svg]:text-primary [&>svg]:opacity-100 [&>svg]:size-5"
               aria-label="Selecionar modelo"
             >
               <SelectValue placeholder="Toque para escolher um modelo" />
@@ -188,7 +179,7 @@ export function Selector() {
         </div>
 
         {motor && (
-          <div className="flex flex-wrap items-center gap-2 px-1 pt-1">
+          <div className="flex flex-wrap items-center gap-2 pt-1">
             <SpecChip>{motor.cc}cc</SpecChip>
             <SpecChip>{motor.v}V</SpecChip>
             <SpecChip>Ø{motor.d}×{motor.c}mm</SpecChip>
@@ -196,17 +187,15 @@ export function Selector() {
             <SpecChip>arref. {motor.arref}</SpecChip>
           </div>
         )}
-      </section>
-
-      {/* === COMBUSTÍVEL + USO === */}
-      <section className="grid grid-cols-2 gap-3">
+      {/* === COMBUSTÍVEL + USO (dentro do card, igual à prévia) === */}
+      <div className="mt-3 grid grid-cols-2 gap-3">
         <div className="space-y-2">
-          <span className="px-1 text-[11px] font-semibold uppercase tracking-wider text-text-dim">
-            Combustível
+          <span className="flex items-center gap-1.5 px-1 text-[12px] font-semibold text-text-dim">
+            <Fuel className="size-4 text-primary" /> Combustível:
           </span>
           <Select value={fuel} onValueChange={(v) => setFuel(v as FuelKey)}>
             <SelectTrigger
-              className="h-11 w-full rounded-2xl border-0 bg-bg-elev-1 px-3 text-[12px] font-bold text-foreground shadow-soft focus:ring-1 focus:ring-primary focus:ring-offset-0 [&>svg]:text-primary [&>svg]:opacity-100"
+              className="h-12 w-full rounded-2xl border border-border bg-bg-elev-2 px-3 text-[13px] font-bold text-foreground shadow-soft focus:ring-1 focus:ring-primary focus:ring-offset-0 [&>svg]:text-primary [&>svg]:opacity-100"
               aria-label="Selecionar combustível"
             >
               <SelectValue>
@@ -232,10 +221,10 @@ export function Selector() {
         </div>
 
         <div className="space-y-2">
-          <span className="px-1 text-[11px] font-semibold uppercase tracking-wider text-text-dim">
-            Modo de uso
+          <span className="flex items-center gap-1.5 px-1 text-[12px] font-semibold text-text-dim">
+            <Flag className="size-4 text-primary" /> Modo:
           </span>
-          <div className="flex h-11 gap-1 rounded-2xl bg-bg-elev-1 p-1 shadow-soft">
+          <div className="flex h-12 gap-1 rounded-2xl border border-border bg-bg-elev-2 p-1">
             {(Object.entries(MODAL) as [ModalKey, typeof MODAL[ModalKey]][]).map(([k, v]) => (
               <button
                 key={k}
@@ -254,6 +243,8 @@ export function Selector() {
             ))}
           </div>
         </div>
+      </div>
+      </div>
       </section>
     </div>
   );

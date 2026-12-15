@@ -115,7 +115,7 @@ export function CalcGrid({ active, onOpen, searchQuery = "", onClearSearch }: Pr
         <>
           <div className="mb-4 flex items-end justify-between px-1">
             <div>
-              <h2 className="text-[20px] font-extrabold tracking-tight text-foreground">
+              <h2 className="text-[24px] font-extrabold tracking-tight text-foreground">
                 Categorias de Cálculo
               </h2>
               <p className="mt-0.5 text-[12px] text-text-dim">
@@ -136,21 +136,21 @@ export function CalcGrid({ active, onOpen, searchQuery = "", onClearSearch }: Pr
                   key={g.id}
                   aria-label={g.title}
                   className={cn(
-                    "rounded-3xl border p-4",
+                    "rounded-[24px] border p-4 min-h-[190px]",
                     gi === 0
                       ? "border-primary/70 bg-primary/10 shadow-[0_0_24px_-6px_hsl(var(--primary)/0.45)]"
                       : "border-border bg-bg-elev-1"
                   )}
                 >
-                  <GroupIcon className="mb-2 size-7 text-primary" />
-                  <h3 className="text-[17px] font-extrabold tracking-tight text-foreground">{g.title}</h3>
+                  <GroupIcon className="mb-3 size-9 text-primary" />
+                  <h3 className="text-[21px] font-extrabold tracking-tight text-foreground">{g.title}</h3>
                   <ul className="mt-2 space-y-1">
                     {items.map((c) => (
                       <li key={c.id}>
                         <button
                           type="button"
                           onClick={() => onOpen(c.id)}
-                          className="flex w-full items-center gap-1.5 rounded-lg px-1 py-1.5 text-left text-[12.5px] font-semibold text-foreground/90 transition active:scale-[0.97] hover:bg-bg-elev-2"
+                          className="flex w-full items-center gap-1.5 rounded-lg px-1 py-1.5 text-left text-[13.5px] font-semibold text-foreground/90 transition active:scale-[0.97] hover:bg-bg-elev-2"
                         >
                           <span className="size-1 shrink-0 rounded-full bg-primary" />
                           <span className="flex-1 leading-tight">{c.name}</span>
