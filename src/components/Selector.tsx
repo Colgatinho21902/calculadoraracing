@@ -167,7 +167,7 @@ export function Selector() {
             </SelectContent>
           </Select>
       {/* === COMBUSTÍVEL + USO (dentro do card, igual à prévia) === */}
-      <div className="mt-3 grid grid-cols-2 gap-3">
+      <div className="mt-3 grid grid-cols-[1fr_1.25fr] gap-3">
         <div className="space-y-2">
           <span className="flex items-center gap-1.5 px-1 text-[12px] font-semibold text-text-dim">
             <Fuel className="size-4 text-primary" /> Combustível:
@@ -211,7 +211,7 @@ export function Selector() {
                 onClick={() => setModal(k)}
                 aria-pressed={modal === k}
                 className={cn(
-                  "flex-1 rounded-xl px-0.5 text-[10px] font-bold uppercase tracking-tight transition-all",
+                  "flex-1 rounded-xl px-0.5 text-[9.5px] font-bold uppercase tracking-tight transition-all",
                   modal === k
                     ? "bg-primary text-primary-foreground shadow-soft"
                     : "text-text-dim active:scale-95"
