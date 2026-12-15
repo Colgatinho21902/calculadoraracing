@@ -27,12 +27,13 @@ export function TransmissaoCalc({ onBack }: { onBack: () => void }) {
   const [coroa, setCoroa] = useState(motor ? String(motor.co) : "");
   const [pinhao, setPinhao] = useState(motor ? String(motor.pi) : "");
   const [fp, setFp] = useState(motor ? String(motor.fp) : "");
-  const firstGear = motor ? Object.keys(motor.cb)[0] : "";
-  const [marcha, setMarcha] = useState(firstGear);
-  const [rm, setRm] = useState(motor && firstGear ? String(motor.cb[firstGear]) : "");
+  // Velocidade final: abre na última marcha, pneu traseiro padrão CG 90/90-18.
+  const lastGear = motor ? Object.keys(motor.cb).at(-1) ?? "" : "";
+  const [marcha, setMarcha] = useState(lastGear);
+  const [rm, setRm] = useState(motor && lastGear ? String(motor.cb[lastGear]) : "");
   const [rpm, setRpm] = useState(motor ? String(motor.rpc) : "");
-  const [aroSel, setAroSel] = useState<string>(""); // "14"|"17"|"18"|"19"|"21"|"custom"|"manual"
-  const [pneuKey, setPneuKey] = useState("");
+  const [aroSel, setAroSel] = useState<string>("18");
+  const [pneuKey, setPneuKey] = useState("90/90-18");
   const [pneuMm, setPneuMm] = useState("");
   // construtor custom
   const [cLarg, setCLarg] = useState("");
@@ -53,9 +54,9 @@ export function TransmissaoCalc({ onBack }: { onBack: () => void }) {
     setCoroa(String(motor.co));
     setPinhao(String(motor.pi));
     setFp(String(motor.fp));
-    const fg = Object.keys(motor.cb)[0];
-    setMarcha(fg);
-    setRm(String(motor.cb[fg]));
+    const lg = Object.keys(motor.cb).at(-1) ?? "";
+    setMarcha(lg);
+    setRm(String(motor.cb[lg]));
     setRpm(String(motor.rpc));
   }, [motor]);
 
@@ -96,7 +97,7 @@ export function TransmissaoCalc({ onBack }: { onBack: () => void }) {
 
   function calcVel() {
     const c = num(coroa), p = num(pinhao), f = num(fp), r = num(rm), rp = num(rpm);
-    if (!(c > 0) || !(p > 0) || !(f > 0) || !(r > 0) || !(rp > 0) || !pneuKey) return toast({ title: "⚠️ Preencha todos os campos", variant: "destructive" });
+    if (!(c > 0) || !(p > 0) || !(f > 0) || !(r > 0) || !(rp > 0) || !pneuKey) return toast({ title: "⚠️ Preencha todos os campos, incluindo aro e pneu", variant: "destructive" });
     const d = diaEfetivo();
     if (!(d > 0)) return toast({ title: "⚠️ Preencha o pneu corretamente", variant: "destructive" });
     if (!pneuValido) return toast({ title: "⚠️ Ø do pneu fora do realista (400–800 mm)", variant: "destructive" });
