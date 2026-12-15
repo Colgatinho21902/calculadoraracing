@@ -115,11 +115,11 @@ export function CalcGrid({ active, onOpen, searchQuery = "", onClearSearch }: Pr
         <>
           <div className="mb-4 flex items-end justify-between px-1">
             <div>
-              <h2 className="text-[17px] font-bold tracking-tight text-foreground">
-                Calculadoras
+              <h2 className="text-[20px] font-extrabold tracking-tight text-foreground">
+                Categorias de Cálculo
               </h2>
-              <p className="mt-0.5 text-[11px] text-text-dim">
-                16 ferramentas · Honda até 400cc
+              <p className="mt-0.5 text-[12px] text-text-dim">
+                Escolha a categoria para começar · Honda até 400cc
               </p>
             </div>
             <span className="text-[11px] font-semibold text-text-dim">
@@ -127,16 +127,38 @@ export function CalcGrid({ active, onOpen, searchQuery = "", onClearSearch }: Pr
             </span>
           </div>
 
-          <div className="space-y-6">
-            {GROUPS.map((g) => {
+          <div className="grid grid-cols-2 gap-3">
+            {GROUPS.map((g, gi) => {
               const items = g.ids.map((id) => CALC_BY_ID[id]);
+              const GroupIcon = items[0].Icon;
               return (
-                <section key={g.id} aria-label={g.title}>
-                  <div className="mb-2.5 flex items-baseline justify-between px-1">
-                    <h3 className="text-[15px] font-extrabold tracking-tight text-foreground">{g.title}</h3>
-                    <span className="text-[11px] font-semibold text-text-dim">{g.subtitle}</span>
-                  </div>
-                  <CalcCardsGrid items={items} active={active} onOpen={onOpen} isFav={isFav} toggleFav={toggleFav} />
+                <section
+                  key={g.id}
+                  aria-label={g.title}
+                  className={cn(
+                    "rounded-3xl border p-4",
+                    gi === 0
+                      ? "border-primary/70 bg-primary/10 shadow-[0_0_24px_-6px_hsl(var(--primary)/0.45)]"
+                      : "border-border bg-bg-elev-1"
+                  )}
+                >
+                  <GroupIcon className="mb-2 size-7 text-primary" />
+                  <h3 className="text-[17px] font-extrabold tracking-tight text-foreground">{g.title}</h3>
+                  <ul className="mt-2 space-y-1">
+                    {items.map((c) => (
+                      <li key={c.id}>
+                        <button
+                          type="button"
+                          onClick={() => onOpen(c.id)}
+                          className="flex w-full items-center gap-1.5 rounded-lg px-1 py-1.5 text-left text-[12.5px] font-semibold text-foreground/90 transition active:scale-[0.97] hover:bg-bg-elev-2"
+                        >
+                          <span className="size-1 shrink-0 rounded-full bg-primary" />
+                          <span className="flex-1 leading-tight">{c.name}</span>
+                          {c.isNew && <span className="rounded-full bg-primary px-1.5 py-px text-[8px] font-black uppercase text-primary-foreground">Novo</span>}
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
                 </section>
               );
             })}
